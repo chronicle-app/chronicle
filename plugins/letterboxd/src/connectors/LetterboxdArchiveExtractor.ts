@@ -41,6 +41,7 @@ export interface WatchRecord {
   /** The day the film was watched, such as `2024-09-07`. None with no entry. */
   watchedOn?: string;
   rewatch?: boolean;
+  /** The entry's tags. Kept in the record and not mapped. */
   tags?: string[];
   occurredOn?: string;
 }

@@ -18,7 +18,7 @@ RespondAction key(@type, source, agent.handle, object.sourceId) / key(@type, sou
   agent: Person key(@type, source, handle) { handle, name, sameAs[], url }
   object: Movie key(@type, source, sourceId) {
     sourceId, name, datePublished, url
-    sameAs[]: Movie key(source, sourceId) { sourceId, name }
+    sameAs[]: Movie key(source, sourceId) / key(@type, source, sourceId) { sourceId*, name }
   }
   result: Response key(@type, source, action.agent.handle, action.object.sourceId) / key(@type, source, sourceId) {
     ratingValue, bestRating, sourceId?
@@ -36,7 +36,7 @@ RespondAction key(@type, source, result.sourceId) {
   agent: Person key(@type, source, handle) { handle, name, sameAs[], url }
   object: Movie key(@type, source, sourceId) {
     sourceId, name, datePublished, url
-    sameAs[]: Movie key(source, sourceId) { sourceId, name }
+    sameAs[]: Movie key(source, sourceId) / key(@type, source, sourceId) { sourceId*, name }
   }
   result: Comment key(@type, source, sourceId) {
     sourceId, body, ratingValue, bestRating
@@ -50,11 +50,11 @@ RespondAction key(@type, source, result.sourceId) {
 
 ```ts
 WatchAction key(@type, source, sourceId) / key(@type, source, agent.handle, object.sourceId) {
-  sourceId?, timestamp?, tags[]?
+  sourceId?, timestamp?
   agent: Person key(@type, source, handle) { handle, name, sameAs[], url }
   object: Movie key(@type, source, sourceId) {
     sourceId, name, datePublished, url?
-    sameAs[]?: Movie key(source, sourceId) { sourceId, name }
+    sameAs[]?: Movie | TVSeries key(source, sourceId) / key(@type, source, sourceId) { sourceId*, name }
   }
 }
 ```
@@ -67,7 +67,7 @@ LikeAction key(@type, source, agent.handle, object.sourceId) {
   agent: Person key(@type, source, handle) { handle, name, sameAs[], url }
   object: Comment | Movie key(@type, source, sourceId) {
     sourceId, name?, datePublished?, url?
-    sameAs[]?: Movie key(source, sourceId) { sourceId, name }
+    sameAs[]?: Movie key(source, sourceId) / key(@type, source, sourceId) { sourceId*, name }
   }
 }
 ```

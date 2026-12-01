@@ -8,6 +8,7 @@ import {
   Person,
   RespondAction,
   Response,
+  TVSeries,
   WatchAction,
 } from '@chronicle.app/schema';
 import type {
@@ -80,7 +81,6 @@ export default class LetterboxdTransformer extends ChronicleTransformer {
       agent: this.self(record),
       object: this.movie(data.film),
       ...(data.watchedOn && { timestamp: data.watchedOn }),
-      ...(data.tags && { tags: data.tags }),
     };
     return [watch];
   }
@@ -190,14 +190,13 @@ export default class LetterboxdTransformer extends ChronicleTransformer {
    *
    * With its page fetched, the film has its address on Letterboxd and its IMDb
    * and TMDB ids as `sameAs`, so it is the same film another source names by
-   * either. Those keysets are type-free and must stay identical across every
-   * plugin minting into the `imdb` and `tmdb` namespaces. A TMDB id carries its
-   * kind, such as `movie/11551`: TMDB numbers films and series apart.
+   * either. Each id is written as its owner writes it, and keyed as every
+   * plugin minting into that namespace must key it.
    */
   private movie(film: LetterboxdFilm): Movie {
-    const sameAs: Movie[] = [];
-    if (film.page?.imdb) sameAs.push(this.external('imdb', film.page.imdb, film.name));
-    if (film.page?.tmdb) sameAs.push(this.external('tmdb', film.page.tmdb, film.name));
+    const sameAs: (Movie | TVSeries)[] = [];
+    if (film.page?.imdb) sameAs.push(this.imdb(film.page.imdb, film.name));
+    if (film.page?.tmdb) sameAs.push(this.tmdb(film.page.tmdb, film.name));
 
     return {
       '@type': 'Movie',
@@ -211,8 +210,29 @@ export default class LetterboxdTransformer extends ChronicleTransformer {
     };
   }
 
-  private external(source: string, sourceId: string, name: string): Movie {
-    return { '@type': 'Movie', '@key': ['source', 'sourceId'], source, sourceId, name };
+  /**
+   * The film on IMDb. An IMDb id says its own kind, `tt` for a title, and is
+   * one of a kind across IMDb, so the key has no type.
+   */
+  private imdb(sourceId: string, name: string): Movie {
+    return { '@type': 'Movie', '@key': ['source', 'sourceId'], source: 'imdb', sourceId, name };
+  }
+
+  /**
+   * The film on TMDB, by TMDB's number for it. TMDB numbers films and series
+   * apart, so film 1396 and series 1396 are two works, and the type is in the
+   * key. The type is TMDB's kind: what Letterboxd lists as a film can be a
+   * series there.
+   */
+  private tmdb(page: string, name: string): Movie | TVSeries {
+    const [kind, sourceId] = page.split('/');
+    return {
+      '@type': kind === 'tv' ? 'TVSeries' : 'Movie',
+      '@key': BY_SOURCE_ID,
+      source: 'tmdb',
+      sourceId,
+      name,
+    };
   }
 
   /**

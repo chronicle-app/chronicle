@@ -31,7 +31,9 @@ export function parseFilmPage(url: string, html: string): FilmPage | undefined {
   const slug = FILM_URL.exec(url)?.[1];
   if (!slug) return undefined;
   const imdb = /imdb\.com\/title\/(tt\d+)/.exec(html)?.[1];
-  const tmdb = /themoviedb\.org\/(movie|tv)\/(\d+)/.exec(html);
+  // Letterboxd links a film TMDB has no one entry for, such as one season of a
+  // series, to id 0.
+  const tmdb = /themoviedb\.org\/(movie|tv)\/([1-9]\d*)/.exec(html);
   return { slug, ...(imdb && { imdb }), ...(tmdb && { tmdb: `${tmdb[1]}/${tmdb[2]}` }) };
 }
 

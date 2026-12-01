@@ -975,6 +975,10 @@
   rdfs:comment "A film, such as a feature, a short, or a documentary. Its :datePublished is when it was released.";
   rdfs:subClassOf :CreativeWork;
   skos:broadMatch schemaorg:Movie .
+:TVSeries a owl:Class;
+  rdfs:comment "A television series, such as a drama, a miniseries, or a documentary series: the series as a whole, not one episode of it.";
+  rdfs:subClassOf :CreativeWork;
+  skos:broadMatch schemaorg:TVSeries .
 :pageCount a owl:DatatypeProperty;
   rdfs:comment "The number of pages in the document or edition.";
   rdfs:domain [ a owl:Class; owl:unionOf ( :DocumentObject :Book ) ];
@@ -1059,8 +1063,8 @@
 [] a sh:PropertyShape; sh:path :selectorLabel; sh:targetSubjectsOf :selectorLabel; sh:maxCount 1 .
 
 :tags a owl:DatatypeProperty;
-  rdfs:comment "A text label for the entity or action, such as a keyword on a photo or a tag on a diary entry. A label that is an entity of its own is a :Tag.";
-  rdfs:domain :Base;
+  rdfs:comment "A text label for the entity. A label that is an entity of its own is a :Tag.";
+  rdfs:domain :Entity;
   rdfs:range :Text;
   skos:closeMatch schemaorg:keywords .
 :caption a owl:DatatypeProperty;

@@ -171,6 +171,7 @@ export const CLASS_PARENTS: Record<string, string[]> = {
   Thread: ['Collection'],
   TradeAction: ['Action'],
   TravelAction: ['Action'],
+  TVSeries: ['CreativeWork'],
   UnlikeAction: ['ReactAction'],
   UpdateAction: ['Action'],
   Venue: ['Place'],
@@ -307,7 +308,6 @@ export interface Base {
   '@type': 'Base';
   source?: string;
   sourceId?: string;
-  tags?: string[];
   '@key'?: KeyField[];
   '@id'?: string;
   '@asserts'?: string[];
@@ -319,7 +319,6 @@ export type BaseAndChildren = Base | ActionAndChildren | EntityAndChildren;
 const BaseProperties = {
   source: z.lazy(() => z.string()).optional(),
   sourceId: z.lazy(() => z.string()).optional(),
-  tags: z.lazy(() => z.array(z.string())).optional(),
   '@key': z
     .array(z.union([z.string(), z.object({ key: z.string(), value: z.string() })]))
     .optional(),
@@ -358,6 +357,7 @@ export interface Entity extends Omit<Base, '@type'> {
   name?: string;
   references?: EntityAndChildren[];
   sameAs?: (EntityAndChildren | string)[];
+  tags?: string[];
   url?: string;
   hasPart?: EntityAndChildren[];
   resultOf?: ActionAndChildren[];
@@ -398,6 +398,7 @@ const EntityProperties = {
   name: z.lazy(() => z.string()).optional(),
   references: z.lazy(() => z.array(EntityAndChildrenSchema)).optional(),
   sameAs: z.lazy(() => z.array(z.union([EntityAndChildrenSchema, z.string()]))).optional(),
+  tags: z.lazy(() => z.array(z.string())).optional(),
   url: z.lazy(() => z.string().url()).optional(),
   hasPart: z.lazy(() => z.array(EntityAndChildrenSchema)).optional(),
   resultOf: z.lazy(() => z.array(ActionAndChildrenSchema)).optional(),
@@ -452,7 +453,8 @@ export type CreativeWorkAndChildren =
   | RevisionAndChildren
   | SoftwareAndChildren
   | SoftwareSourceCodeAndChildren
-  | StillImageAndChildren;
+  | StillImageAndChildren
+  | TVSeriesAndChildren;
 
 const CreativeWorkProperties = {
   ...EntityProperties,
@@ -2768,6 +2770,24 @@ export const StillImageSchema: z.ZodType<StillImage> = z
   })
   .superRefine(requireNodeIdentity);
 
+// TVSeries, child of https://schema.chronicle.app/CreativeWork
+export interface TVSeries extends Omit<CreativeWork, '@type'> {
+  '@type': 'TVSeries';
+}
+
+export type TVSeriesAndChildren = TVSeries;
+
+const TVSeriesProperties = {
+  ...CreativeWorkProperties,
+};
+
+export const TVSeriesSchema: z.ZodType<TVSeries> = z
+  .object({
+    '@type': z.literal('TVSeries'),
+    ...TVSeriesProperties,
+  })
+  .superRefine(requireNodeIdentity);
+
 // Tag, child of https://schema.chronicle.app/Entity
 export interface Tag extends Omit<Entity, '@type'> {
   '@type': 'Tag';
@@ -2999,6 +3019,8 @@ export const TenureAndChildrenSchema = TenureSchema;
 export const TaskAndChildrenSchema = TaskSchema;
 
 export const TagAndChildrenSchema = TagSchema;
+
+export const TVSeriesAndChildrenSchema = TVSeriesSchema;
 
 export const StillImageAndChildrenSchema = StillImageSchema;
 
@@ -4026,6 +4048,11 @@ export const CreativeWorkAndChildrenSchema: z.ZodType<CreativeWorkAndChildren> =
     }),
 
     z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
+    }),
+
+    z.object({
       '@type': z.literal('StillImage'),
       ...StillImageProperties,
     }),
@@ -4396,6 +4423,11 @@ export const EntityAndChildrenSchema: z.ZodType<EntityAndChildren> = z
     z.object({
       '@type': z.literal('CreativeWork'),
       ...CreativeWorkProperties,
+    }),
+
+    z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
     }),
 
     z.object({
@@ -5024,6 +5056,11 @@ export const BaseAndChildrenSchema: z.ZodType<BaseAndChildren> = z
     z.object({
       '@type': z.literal('CreativeWork'),
       ...CreativeWorkProperties,
+    }),
+
+    z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
     }),
 
     z.object({

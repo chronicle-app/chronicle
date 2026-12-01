@@ -135,7 +135,6 @@ test('the export becomes viewings, ratings, a review, a watchlist, and likes', a
       agent: pat,
       object: lighthouse,
       timestamp: '2025-01-04',
-      tags: ['cinema', '35mm'],
     },
     // Marked watched with no diary entry: by member and film, on no day.
     {
@@ -251,9 +250,9 @@ test("--film-pages adds a film's address and ids, and keeps them for later runs"
       },
       {
         '@type': 'Movie',
-        '@key': ['source', 'sourceId'],
+        '@key': ['@type', 'source', 'sourceId'],
         source: 'tmdb',
-        sourceId: 'movie/101',
+        sourceId: '101',
         name: 'The Lighthouse Hours',
       },
     ],
@@ -263,9 +262,12 @@ test("--film-pages adds a film's address and ids, and keeps them for later runs"
   // The diary entry's own link says which Night Shift it was.
   const nightShift = fetched.find(action => action.sourceId === 'k3CCCC').object;
   assert.deepEqual(
-    [nightShift['@key'], nightShift.sourceId, nightShift.url, nightShift.sameAs[1].sourceId],
-    [byId, 'gH4', 'https://letterboxd.com/film/night-shift-1994/', 'tv/202']
+    [nightShift['@key'], nightShift.sourceId, nightShift.url],
+    [byId, 'gH4', 'https://letterboxd.com/film/night-shift-1994/']
   );
+  // It's a series on TMDB, which numbers series apart from films.
+  const { '@type': type, sourceId } = nightShift.sameAs[1];
+  assert.deepEqual([type, sourceId], ['TVSeries', '202']);
 
   // Each film is asked for once, however many records name it.
   assert.equal(asked.filter(url => url === 'https://boxd.it/aB1').length, 1);

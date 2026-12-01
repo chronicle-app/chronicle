@@ -50,8 +50,7 @@ Letterboxd gives days, not times, so a `timestamp` is a civil date such as
 
 ### Watches
 
-A diary entry is one viewing, on its `Watched Date`, with its tags as `tags`.
-Watching a film again is another entry and another `WatchAction`.
+A diary entry is one viewing, on its `Watched Date`. Watching a film again is another entry and another `WatchAction`.
 
 A film in `watched.csv` with no diary entry was seen on a day the export doesn't
 give: the date in that file is when you marked it. It becomes a `WatchAction`
@@ -70,7 +69,7 @@ rating.
 
 ### Not read
 
-The `Rewatch` flag, `comments.csv`, `likes/lists.csv`, the `deleted` and
+The `Rewatch` flag and tags of a diary entry, `comments.csv`, `likes/lists.csv`, the `deleted` and
 `orphaned` folders, and the join date and other profile fields.
 
 ## Identity
@@ -100,8 +99,12 @@ With `--film-pages`, each film's page is fetched once, a few a second, and kept
 in the cache file. A film then has:
 
 - `url`: its address, such as `https://letterboxd.com/film/small-soldiers/`
-- `sameAs`: its IMDb id (`tt0122718`) and its TMDB id (`movie/11551`), each in
-  its own namespace, so it is the same film another source names by either
+- `sameAs`: its IMDb id (`tt0122718`) and its TMDB id (`11551`), each in its own
+  namespace, so it is the same film another source names by either
+
+TMDB numbers films and series apart, so a TMDB id is keyed with its type: a
+`Movie`, or a `TVSeries` when what Letterboxd lists as a film is a series on
+TMDB.
 
 Pages already kept are used on every run, with or without the flag, so a later
 run without it doesn't drop them. A film's key is its code either way.
