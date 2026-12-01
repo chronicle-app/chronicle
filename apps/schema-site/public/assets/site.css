@@ -2,31 +2,35 @@
 
 :root {
   color-scheme: light;
-  --bg: #f8f5f6;
-  --surface: #ffffff;
-  --surface-2: #f3eef0;
-  --text: #102030;
-  --text-2: #3d4a58;
-  --muted: #677382;
-  --border: #e7dfe2;
-  --border-strong: #d6cbcf;
-  --accent: #c8323e;
-  --accent-strong: #a8202d;
-  --accent-soft: #fbe9ea;
+  /* Paper, ink, the accent, and the ground come from the Chronicle theme
+     (@chronicle.app/design); the rest of the light palette is fixed. */
+  --bg: var(--ch-paper);
+  --surface: #fbf8f4;
+  --surface-2: #eee7df;
+  --text: var(--ch-ink);
+  --text-2: #4a3f3b;
+  --muted: #7a6d67;
+  --border: #e3d9cf;
+  --border-strong: #cfc3b8;
+  --brand: var(--ch-accent);
+  --accent: var(--ch-accent-text);
+  --accent-strong: #a32d2f;
+  --accent-soft: #f6dcd6;
   --plum: #6a0f3e;
-  --blue: #35637b;
-  --blue-soft: #e6eef2;
-  --code-bg: #fbf8f9;
-  --code-text: #23313f;
-  --code-string: #2f6f4e;
-  --code-key: #35637b;
-  --code-link: #b52a36;
-  --code-muted: #8a93a0;
-  --shadow: 0 1px 2px rgb(16 32 48 / 0.05), 0 8px 24px -12px rgb(16 32 48 / 0.12);
-  --shadow-lg: 0 24px 64px -16px rgb(16 32 48 / 0.35);
-  --radius: 12px;
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --blue: #66704a;
+  --blue-soft: #e7e6d6;
+  --code-bg: #fbf8f4;
+  --code-text: #2a211f;
+  --code-string: #5f6b2f;
+  --code-key: #8a4b2a;
+  --code-link: #c23b3c;
+  --code-muted: #9a8d86;
+  --shadow: 0 1px 2px rgb(42 33 31 / 0.05), 0 8px 24px -12px rgb(42 33 31 / 0.12);
+  --shadow-lg: 0 24px 64px -16px rgb(42 33 31 / 0.35);
+  --radius: 6px;
+  --sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
   --topbar: 60px;
   --sidebar: 264px;
 }
@@ -34,25 +38,25 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0e1319;
-    --surface: #141b23;
-    --surface-2: #1a222c;
-    --text: #e8ecf1;
-    --text-2: #c3cbd5;
-    --muted: #8f9aa7;
-    --border: #222c37;
-    --border-strong: #2f3b48;
-    --accent: #ff7a7f;
-    --accent-strong: #ff9ca0;
-    --accent-soft: #3a1c23;
-    --blue: #8cc3de;
-    --blue-soft: #16303d;
-    --code-bg: #10161d;
-    --code-text: #d7dee6;
-    --code-string: #9fd4a8;
-    --code-key: #8cc3de;
-    --code-link: #ff9398;
-    --code-muted: #6f7b88;
+    --bg: var(--ch-ground);
+    --surface: var(--ch-ground-raised);
+    --surface-2: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 11%);
+    --text: var(--ch-ground-text);
+    --text-2: color-mix(in oklab, var(--ch-ground-text) 84%, var(--ch-ground));
+    --muted: color-mix(in oklab, var(--ch-ground-text) 60%, var(--ch-ground));
+    --border: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 13%);
+    --border-strong: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 22%);
+    --accent: var(--ch-accent-on-ground);
+    --accent-strong: color-mix(in oklab, var(--ch-accent-on-ground), white 25%);
+    --accent-soft: color-mix(in oklab, var(--ch-ground), var(--ch-accent) 24%);
+    --blue: #c9b98f;
+    --blue-soft: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 10%);
+    --code-bg: color-mix(in oklab, var(--ch-ground), black 14%);
+    --code-text: #e6dfd4;
+    --code-string: #c5cf9a;
+    --code-key: #e0b48a;
+    --code-link: #f08a83;
+    --code-muted: #8a8278;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
     --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.7);
   }
@@ -60,25 +64,25 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0e1319;
-  --surface: #141b23;
-  --surface-2: #1a222c;
-  --text: #e8ecf1;
-  --text-2: #c3cbd5;
-  --muted: #8f9aa7;
-  --border: #222c37;
-  --border-strong: #2f3b48;
-  --accent: #ff7a7f;
-  --accent-strong: #ff9ca0;
-  --accent-soft: #3a1c23;
-  --blue: #8cc3de;
-  --blue-soft: #16303d;
-  --code-bg: #10161d;
-  --code-text: #d7dee6;
-  --code-string: #9fd4a8;
-  --code-key: #8cc3de;
-  --code-link: #ff9398;
-  --code-muted: #6f7b88;
+  --bg: var(--ch-ground);
+  --surface: var(--ch-ground-raised);
+  --surface-2: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 11%);
+  --text: var(--ch-ground-text);
+  --text-2: color-mix(in oklab, var(--ch-ground-text) 84%, var(--ch-ground));
+  --muted: color-mix(in oklab, var(--ch-ground-text) 60%, var(--ch-ground));
+  --border: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 13%);
+  --border-strong: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 22%);
+  --accent: var(--ch-accent-on-ground);
+  --accent-strong: color-mix(in oklab, var(--ch-accent-on-ground), white 25%);
+  --accent-soft: color-mix(in oklab, var(--ch-ground), var(--ch-accent) 24%);
+  --blue: #c9b98f;
+  --blue-soft: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 10%);
+  --code-bg: color-mix(in oklab, var(--ch-ground), black 14%);
+  --code-text: #e6dfd4;
+  --code-string: #c5cf9a;
+  --code-key: #e0b48a;
+  --code-link: #f08a83;
+  --code-muted: #8a8278;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.7);
 }
@@ -179,7 +183,16 @@ svg {
 
 /* ---------------------------------------------------------------- top bar */
 
+/* The top bar is the theme's ground in both modes, like chronicle.app's
+   header. */
 .topbar {
+  --text: var(--ch-ground-text);
+  --text-2: color-mix(in oklab, var(--ch-ground-text) 84%, var(--ch-ground));
+  --muted: color-mix(in oklab, var(--ch-ground-text) 60%, var(--ch-ground));
+  --border: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 13%);
+  --border-strong: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 22%);
+  --surface: var(--ch-ground-raised);
+  color-scheme: dark;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -188,10 +201,9 @@ svg {
   gap: 16px;
   height: var(--topbar);
   padding: 0 20px;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--border);
+  background: var(--ch-ground);
+  color: var(--text);
+  border-bottom: 1px solid var(--ch-ground);
 }
 
 .brand {
@@ -203,7 +215,8 @@ svg {
   font-weight: 700;
   letter-spacing: -0.02em;
   text-decoration: none;
-  font-size: 1.05rem;
+  text-transform: lowercase;
+  font-size: 1.15rem;
 }
 .brand:hover {
   color: var(--text);
@@ -212,7 +225,7 @@ svg {
   width: 26px;
   height: 26px;
   flex: none;
-  background: var(--accent);
+  background: var(--text);
   -webkit-mask: url('logo.png') center / contain no-repeat;
   mask: url('logo.png') center / contain no-repeat;
 }
@@ -235,7 +248,6 @@ svg {
   font: inherit;
   font-size: 0.92rem;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgb(16 32 48 / 0.04);
   transition: border-color 0.15s;
 }
 .search-trigger:hover {
@@ -330,8 +342,9 @@ svg {
   margin: 20px 10px 6px;
   color: var(--muted);
   font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .sidebar details {
@@ -419,10 +432,13 @@ main:focus {
 }
 .toc p {
   margin: 0 0 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--text);
   color: var(--muted);
   font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .toc a {
@@ -463,28 +479,38 @@ h1,
 h2,
 h3 {
   color: var(--text);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+/* Headings are Archivo at a condensed width, after the condensed grotesks
+   of 1970s manuals. */
+h1,
+h2 {
+  font-stretch: 72%;
+  font-variation-settings: 'wdth' 72;
 }
 h1 {
   margin: 0 0 16px;
-  font-size: clamp(2rem, 4vw, 2.7rem);
-  font-weight: 750;
+  font-size: clamp(2.4rem, 5vw, 3.3rem);
+  font-weight: 600;
 }
 h1.mono {
   font-family: var(--mono);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-stretch: 100%;
+  font-variation-settings: normal;
   letter-spacing: -0.03em;
-  font-weight: 650;
+  font-weight: 500;
 }
 h2 {
   margin: 56px 0 16px;
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-size: 1.9rem;
+  font-weight: 600;
 }
 h3 {
   margin: 32px 0 10px;
   font-size: 1.1rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 p {
   margin: 0 0 16px;
@@ -494,8 +520,9 @@ p {
   margin: 0 0 12px;
   color: var(--accent);
   font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .eyebrow a {
@@ -653,9 +680,10 @@ a.term.external::after {
   max-width: 820px;
 }
 .hero h1 {
-  font-size: clamp(2.4rem, 6vw, 3.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-size: clamp(3rem, 7vw, 4.8rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
   margin-bottom: 20px;
 }
 .hero .lead {
@@ -674,7 +702,7 @@ a.term.external::after {
   height: 42px;
   padding: 0 18px;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -682,7 +710,7 @@ a.term.external::after {
   font-weight: 550;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgb(16 32 48 / 0.05);
+  box-shadow: 0 1px 2px rgb(42 33 31 / 0.05);
   transition:
     transform 0.12s,
     border-color 0.12s;
@@ -694,7 +722,7 @@ a.term.external::after {
 }
 .button.primary {
   border-color: transparent;
-  background: linear-gradient(100deg, var(--plum), #e55151);
+  background: var(--brand);
   color: #fff;
 }
 .button.primary:hover {
@@ -715,10 +743,9 @@ a.term.external::after {
   margin-top: 56px;
   padding: 32px;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  background:
-    radial-gradient(120% 90% at 0% 0%, var(--accent-soft), transparent 55%), var(--surface);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  border-top: 3px solid var(--text);
+  background: var(--surface);
 }
 .feature h2 {
   margin-top: 0;
@@ -740,7 +767,7 @@ a.term.external::after {
 }
 .principle {
   padding-top: 14px;
-  border-top: 2px solid var(--accent-soft);
+  border-top: 2px solid var(--text);
 }
 .principle h3 {
   margin: 0 0 8px;
@@ -781,7 +808,7 @@ a.term.external::after {
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
-  box-shadow: 0 1px 2px rgb(16 32 48 / 0.04);
+  box-shadow: 0 1px 2px rgb(42 33 31 / 0.04);
   transition:
     border-color 0.15s,
     transform 0.15s,
@@ -801,8 +828,9 @@ a.term.external::after {
 .card-kicker {
   color: var(--accent);
   font-size: 0.74rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .card-text {

@@ -1,0 +1,40 @@
+{
+  "name": "@chronicle.app/design",
+  "version": "0.5.0",
+  "description": "Chronicle's shared themes: colour tokens, a no-flash theme script, and a theme switcher",
+  "type": "module",
+  "files": [
+    "themes.css",
+    "themes.js",
+    "themes.d.ts",
+    "switcher.js",
+    "switcher.d.ts"
+  ],
+  "exports": {
+    "./themes.css": "./themes.css",
+    "./themes.js": {
+      "types": "./themes.d.ts",
+      "import": "./themes.js"
+    },
+    "./switcher.js": {
+      "types": "./switcher.d.ts",
+      "import": "./switcher.js"
+    }
+  },
+  "keywords": [],
+  "author": "Andrew Louis",
+  "license": "MIT",
+  "homepage": "https://chronicle.app",
+  "bugs": {
+    "url": "https://github.com/chronicle-app/chronicle/issues/new?labels=core:design&title=[design]%20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chronicle-app/chronicle.git",
+    "directory": "core/design"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

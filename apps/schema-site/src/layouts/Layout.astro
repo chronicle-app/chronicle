@@ -1,5 +1,7 @@
 ---
 // The page shell: top bar, sidebar, table of contents, footer, and search dialog.
+import '@chronicle.app/design/themes.css';
+import { themeScript } from '@chronicle.app/design/themes.js';
 import {
   build,
   builtAt,
@@ -39,7 +41,14 @@ const open = (prefix: string) => current.startsWith(prefix);
     <meta name="chronicle-build" content={[build.time, build.commit].filter(Boolean).join(' ')} />
     <link rel="icon" href={url('assets/favicon.png')} type="image/png" />
     <link rel="apple-touch-icon" href={url('assets/apple-touch-icon.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
     <link rel="stylesheet" href={url('assets/site.css')} />
+    <script is:inline set:html={themeScript} />
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
@@ -134,5 +143,10 @@ const open = (prefix: string) => current.startsWith(prefix);
       <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
       <div class="search-help"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>/</kbd> or <kbd data-shortcut>⌘K</kbd> to search</span></div>
     </dialog>
+    <script>
+      // The Chronicle theme picker: in development, or after a ?themes link.
+      import { mountThemeSwitcher, wantsThemeSwitcher } from '@chronicle.app/design/switcher.js';
+      if (wantsThemeSwitcher(import.meta.env.DEV)) mountThemeSwitcher();
+    </script>
   </body>
 </html>
