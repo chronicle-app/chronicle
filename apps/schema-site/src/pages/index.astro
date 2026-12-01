@@ -4,9 +4,8 @@ import ExampleCard from '../components/ExampleCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import Payload from '../components/Payload.astro';
 import Prose from '../components/Prose.astro';
-import TermList from '../components/TermList.astro';
 import Layout from '../layouts/Layout.astro';
-import { classes, descendants, examples, families, firstSentence, guides, href, plural, properties, schema, SECTIONS, url } from '../lib/site.js';
+import { CHRONICLE_APP, classes, descendants, examples, families, firstSentence, guides, href, plural, properties, schema, SECTIONS, slugify, url } from '../lib/site.js';
 
 const [featured, ...more] = schema.overview;
 // A link to a section of a guide, if the guide and section exist.
@@ -45,7 +44,7 @@ const principles = [
     <p class="eyebrow">Version {schema.version} · {classes.size} classes · {properties.size} properties</p>
     <h1>A shared language for your digital history</h1>
     <p class="lead">
-      <a href="https://chronicle.app/">Chronicle</a> brings your history from many apps, such as messages, shell commands,
+      <a href={CHRONICLE_APP}>Chronicle</a> brings your history from many apps, such as messages, shell commands,
       to-dos, and AI conversations, into one archive on your own computer. This vocabulary is how every source describes
       what happened, so records about the same person or thing connect.
     </p>
@@ -91,15 +90,18 @@ const principles = [
       }
     </div>
   </section>
-  <section class="split">
-    {
-      families.map(family => (
-        <div>
-          <h2>{plural(family.name)}</h2>
-          <TermList names={descendants(family.name).sort()} />
-        </div>
-      ))
-    }
+  <section>
+    <h2>Classes</h2>
+    <div class="grid">
+      {
+        families.map(family => (
+          <Card href={`${url('classes/index.html')}#${slugify(plural(family.name))}`} kicker={`${descendants(family.name).length} classes`} title={plural(family.name)}>
+            <Prose text={firstSentence(family.comment)} links={false} />
+          </Card>
+        ))
+      }
+      <a class="card card-more" href={url('classes/index.html')}><strong>All {classes.size} classes →</strong></a>
+    </div>
   </section>
   {
     more.length > 0 && (

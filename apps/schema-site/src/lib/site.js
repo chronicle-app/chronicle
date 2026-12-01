@@ -51,6 +51,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const url = path => BASE + path;
 
 export const REPOSITORY = 'https://github.com/chronicle-app/chronicle';
+export const CHRONICLE_APP = 'https://chronicle.app/';
 
 /** When the site was built, and the commit it was built from (or null). */
 export const build = __BUILD_INFO__;

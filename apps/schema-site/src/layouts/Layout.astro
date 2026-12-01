@@ -1,19 +1,26 @@
 ---
 // The page shell: top bar, sidebar, table of contents, footer, and search dialog.
+import '@chronicle.app/design/themes.css';
+import SidebarClassTree from '../components/SidebarClassTree.astro';
+import { themeScript } from '@chronicle.app/design/themes.js';
 import {
   build,
   builtAt,
+  CHRONICLE_APP,
   classes,
   commitUrl,
+  datatypes,
   examples,
   firstSentence,
   guides,
   paths,
   properties,
+  recordRoots,
   REPOSITORY,
   schema,
   suggestChange,
   url,
+  valueRoots,
 } from '../lib/site.js';
 
 interface Props {
@@ -27,6 +34,8 @@ interface Props {
 const { path: current, title, kind, description = '', toc = [] } = Astro.props;
 const nav = (path: string) => ({ href: url(path), 'aria-current': path === current ? 'page' : undefined });
 const open = (prefix: string) => current.startsWith(prefix);
+const currentClass = [...classes.keys()].find(name => paths.class(name) === current);
+const onDatatype = datatypes.some(cls => cls.name === currentClass);
 ---
 
 <!doctype html>
@@ -39,7 +48,14 @@ const open = (prefix: string) => current.startsWith(prefix);
     <meta name="chronicle-build" content={[build.time, build.commit].filter(Boolean).join(' ')} />
     <link rel="icon" href={url('assets/favicon.png')} type="image/png" />
     <link rel="apple-touch-icon" href={url('assets/apple-touch-icon.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
     <link rel="stylesheet" href={url('assets/site.css')} />
+    <script is:inline set:html={themeScript} />
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
@@ -62,7 +78,8 @@ const open = (prefix: string) => current.startsWith(prefix);
       </button>
       <nav class="top-links" aria-label="Resources">
         <a href={url('chronicle.ttl')} download>chronicle.ttl</a>
-        <a href={REPOSITORY}>GitHub</a>
+        <a href={CHRONICLE_APP}>chronicle.app</a>
+        <a class="github-link" href={REPOSITORY} aria-label="Chronicle on GitHub"><svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg><span>GitHub</span></a>
         <button type="button" class="icon-button" data-theme-toggle aria-label="Toggle dark mode">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9Z"></path></svg>
         </button>
@@ -82,7 +99,17 @@ const open = (prefix: string) => current.startsWith(prefix);
           <a {...nav('vocabularies/index.html')}>Other vocabularies</a>
           <details open={open('classes/')}>
             <summary>All classes <span class="count">{classes.size}</span></summary>
-            {[...classes.keys()].map(name => <a {...nav(paths.class(name))}>{name}</a>)}
+            <ul class="class-tree">
+              {[...recordRoots, ...valueRoots].map(root => <SidebarClassTree name={root.name} current={current} currentClass={currentClass} top />)}
+              <li>
+                <details open={onDatatype}>
+                  <summary><span class="class-tree-group">Datatypes</span></summary>
+                  <ul>
+                    {datatypes.map(cls => <li><a {...nav(paths.class(cls.name))}>{cls.name}</a></li>)}
+                  </ul>
+                </details>
+              </li>
+            </ul>
           </details>
           <details open={open('properties/')}>
             <summary>All properties <span class="count">{properties.size}</span></summary>
@@ -92,6 +119,10 @@ const open = (prefix: string) => current.startsWith(prefix);
             <summary>All examples <span class="count">{examples.length}</span></summary>
             {examples.map(example => <a {...nav(paths.example(example.id))}>{example.title}</a>)}
           </details>
+          <div class="sidebar-links">
+            <a href={CHRONICLE_APP}>chronicle.app</a>
+            <a href={REPOSITORY}>GitHub</a>
+          </div>
         </nav>
       </aside>
       <main id="main" tabindex="-1">
@@ -111,7 +142,8 @@ const open = (prefix: string) => current.startsWith(prefix);
           <span>Namespace <code>https://schema.chronicle.app/</code></span>
           <a href={url('chronicle.ttl')} download>Download the ontology</a>
           <a href={suggestChange()}>Suggest a new term</a>
-          <a href="https://chronicle.app/">Chronicle</a>
+          <a href={CHRONICLE_APP}>chronicle.app</a>
+          <a href={REPOSITORY}>GitHub</a>
           <span class="footer-build">
             Built <time datetime={build.time}>{builtAt}</time>
             {build.commit && (
@@ -134,5 +166,10 @@ const open = (prefix: string) => current.startsWith(prefix);
       <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
       <div class="search-help"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>/</kbd> or <kbd data-shortcut>⌘K</kbd> to search</span></div>
     </dialog>
+    <script>
+      // The Chronicle theme picker: in development, or after a ?themes link.
+      import { mountThemeSwitcher, wantsThemeSwitcher } from '@chronicle.app/design/switcher.js';
+      if (wantsThemeSwitcher(import.meta.env.DEV)) mountThemeSwitcher();
+    </script>
   </body>
 </html>

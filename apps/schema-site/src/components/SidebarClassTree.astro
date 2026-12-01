@@ -1,0 +1,42 @@
+---
+// A class and its subclasses in the sidebar. A branch with subclasses folds;
+// it starts open at the top of the tree and around the current page, so a
+// reader sees where they are and what lies beneath.
+import { classes, paths, url } from '../lib/site.js';
+
+interface Props {
+  name: string;
+  /** The page's path from the site root, as Layout gets it. */
+  current: string;
+  /** The class on the current page, if it is a class page. */
+  currentClass?: string;
+  top?: boolean;
+}
+const { name, current, currentClass, top = false } = Astro.props;
+const cls = classes.get(name);
+const link = {
+  href: url(paths.class(name)),
+  'aria-current': paths.class(name) === current ? 'page' : undefined,
+};
+const open =
+  top || (currentClass !== undefined && (currentClass === name || classes.get(currentClass).ancestors.includes(name)));
+---
+
+<li>
+  {
+    cls.children.length > 0 ? (
+      <details open={open}>
+        <summary>
+          <a {...link}>{name}</a>
+        </summary>
+        <ul>
+          {cls.children.map(child => (
+            <Astro.self name={child} current={current} currentClass={currentClass} />
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <a {...link}>{name}</a>
+    )
+  }
+</li>

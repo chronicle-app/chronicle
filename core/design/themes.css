@@ -1,0 +1,105 @@
+/*
+ * Chronicle themes.
+ *
+ * Set data-chronicle-theme on <html> to pick one; slate is the default.
+ * Every theme defines the same variables, so a site styles against these
+ * names and never against a theme's colours:
+ *
+ *   --ch-accent          #E35051, the brand colour, for marks, art and buttons
+ *   --ch-accent-text     the accent dark enough for text on paper
+ *   --ch-accent-on-ground  the accent light enough for text on the ground
+ *   --ch-paper           the light page colour
+ *   --ch-ink             text on paper
+ *   --ch-ground          the dark colour: heroes, bars, code, dark mode
+ *   --ch-ground-text     text on the ground
+ *   --ch-ground-dim      a step off the ground, where artwork starts
+ *   --ch-ground-raised   a surface on the ground, such as a card or input
+ *
+ * The derived values are worked out on <html> from the theme's own colours,
+ * so the attribute has to be on <html> for them to follow it.
+ */
+
+:root,
+[data-chronicle-theme='slate'] {
+  --ch-accent: #e35051;
+  --ch-accent-text: #c23b3c;
+  --ch-accent-on-ground: #f07a72;
+  --ch-paper: #f5f0ea;
+  --ch-ink: #2a211f;
+  --ch-ground: #35383a;
+  --ch-ground-text: #e6e6e2;
+  --ch-ground-dim: #4a4e50;
+}
+
+[data-chronicle-theme='charcoal'] {
+  --ch-ground: #2e2c2a;
+  --ch-ground-text: #ece6dc;
+  --ch-ground-dim: #46423e;
+}
+
+[data-chronicle-theme='oxide'] {
+  --ch-ground: #41302d;
+  --ch-ground-text: #f3e4dc;
+  --ch-ground-dim: #5c4541;
+}
+
+[data-chronicle-theme='olive'] {
+  --ch-ground: #393a31;
+  --ch-ground-text: #ebe8da;
+  --ch-ground-dim: #4e5043;
+}
+
+[data-chronicle-theme='umber'] {
+  --ch-ground: #3e3430;
+  --ch-ground-text: #f0e5da;
+  --ch-ground-dim: #54463f;
+}
+
+/*
+ * Richer grounds, picked to sit well with #E35051 (OKLCH hue 24). Browns
+ * are its warm neighbours; moss, spruce and petrol lie toward its
+ * complement, so the red glows against them. Reds, rusts and plums are left
+ * out: the red sinks into them. Chroma stays near 0.035: above about 0.05 a
+ * ground becomes a colour of its own and competes with the red. Text is the
+ * same warm cream on every ground, as if printed.
+ */
+
+[data-chronicle-theme='walnut'] {
+  /* oklch(32.6% 0.035 59) */
+  --ch-ground: #423022;
+  --ch-ground-text: #f1e5d8;
+  --ch-ground-dim: #5d4531;
+}
+
+[data-chronicle-theme='tobacco'] {
+  /* oklch(32.9% 0.035 79) */
+  --ch-ground: #3f3320;
+  --ch-ground-text: #efe6d7;
+  --ch-ground-dim: #59492f;
+}
+
+[data-chronicle-theme='moss'] {
+  /* oklch(32.0% 0.035 135) */
+  --ch-ground: #2b3725;
+  --ch-ground-text: #ede7da;
+  --ch-ground-dim: #3e4f36;
+}
+
+[data-chronicle-theme='spruce'] {
+  /* oklch(31.1% 0.039 171) */
+  --ch-ground: #1a372e;
+  --ch-ground-text: #ece7db;
+  --ch-ground-dim: #284f43;
+}
+
+[data-chronicle-theme='petrol'] {
+  /* oklch(31.0% 0.034 190) */
+  --ch-ground: #1a3634;
+  --ch-ground-text: #ece7db;
+  --ch-ground-dim: #274e4b;
+}
+
+:root,
+[data-chronicle-theme] {
+  --ch-ground-raised: color-mix(in oklab, var(--ch-ground), var(--ch-ground-text) 6%);
+}
