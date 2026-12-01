@@ -272,6 +272,17 @@ svg {
 .top-links a:hover {
   color: var(--accent);
 }
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.github-mark {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: none;
+}
 
 .icon-button {
   display: inline-grid;
@@ -395,6 +406,70 @@ svg {
   color: var(--muted);
 }
 
+/*
+ * The class tree. Each row keeps a gutter on the left: a branch's caret sits
+ * in it and toggles the branch, while the name links to the class. A guide
+ * line under the caret joins a class to its subclasses.
+ */
+.class-tree,
+.class-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.class-tree {
+  margin: 2px 0 0 13px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+.class-tree ul {
+  margin-left: 10px;
+  border-left: 1px solid var(--border);
+}
+.sidebar .class-tree details {
+  margin: 0;
+}
+.sidebar .class-tree summary {
+  position: relative;
+  padding: 0 0 0 20px;
+  border-radius: 7px;
+  color: inherit;
+  font-size: inherit;
+}
+.sidebar .class-tree summary:hover {
+  background: none;
+}
+.sidebar .class-tree summary::before {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  margin: -4px 0 0;
+}
+.sidebar .class-tree a {
+  margin: 0;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 7px;
+}
+.sidebar .class-tree li > a {
+  margin-left: 20px;
+}
+.sidebar .class-tree summary > a {
+  flex: 1;
+}
+.class-tree-group {
+  display: block;
+  padding: 3px 8px;
+  color: var(--muted);
+}
+
+/* Links off the site, for small screens, where the top bar has no room. */
+.sidebar-links {
+  display: none;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
 main {
   min-width: 0;
 }
@@ -780,15 +855,6 @@ a.term.external::after {
 .principle > a {
   font-size: 0.9rem;
   text-decoration: none;
-}
-
-.split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-}
-.split h2 {
-  margin-bottom: 4px;
 }
 
 /* ------------------------------------------------------------------ cards */
@@ -1339,6 +1405,9 @@ dialog::backdrop {
     display: none;
   }
   .top-links {
+    .sidebar-links {
+      display: block;
+    }
     margin-left: 0;
   }
   .shell {
@@ -1377,7 +1446,6 @@ dialog::backdrop {
   .validator-issue {
     grid-template-columns: minmax(0, 1fr);
   }
-  .split,
   .principles,
   .pager {
     grid-template-columns: minmax(0, 1fr);

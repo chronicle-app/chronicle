@@ -27,7 +27,15 @@ menu?.addEventListener('click', () => {
   const open = document.body.classList.toggle('menu-open');
   menu.setAttribute('aria-expanded', String(open));
 });
-document.querySelector('.sidebar [aria-current]')?.scrollIntoView({ block: 'center' });
+// Show the current page's link in the middle of the sidebar. Scroll only the
+// sidebar: scrollIntoView would also scroll the page to reach a link near the
+// bottom of the list.
+const sidebar = document.querySelector('.sidebar');
+const here = sidebar?.querySelector('[aria-current]');
+if (here) {
+  const top = here.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+  sidebar.scrollTop += top - sidebar.clientHeight / 2;
+}
 
 // ----------------------------------------------------------------- search
 
