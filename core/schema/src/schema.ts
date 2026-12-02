@@ -114,6 +114,7 @@ export const CLASS_PARENTS: Record<string, string[]> = {
   MessageAction: ['Action'],
   MonetaryAmount: ['StructuredValue'],
   MoveAction: ['Action'],
+  Movie: ['CreativeWork'],
   MovingImage: ['CreativeWork'],
   MusicAlbum: ['CreativeWork'],
   MusicGroup: ['PerformingGroup'],
@@ -170,6 +171,7 @@ export const CLASS_PARENTS: Record<string, string[]> = {
   Thread: ['Collection'],
   TradeAction: ['Action'],
   TravelAction: ['Action'],
+  TVSeries: ['CreativeWork'],
   UnlikeAction: ['ReactAction'],
   UpdateAction: ['Action'],
   Venue: ['Place'],
@@ -192,6 +194,7 @@ export const PROPERTY_PARENTS: Record<string, string[]> = {
   attendee: ['involvement'],
   attribution: ['relation'],
   author: [],
+  bestRating: [],
   body: [],
   caption: [],
   category: [],
@@ -247,6 +250,7 @@ export const PROPERTY_PARENTS: Record<string, string[]> = {
   path: [],
   performer: ['attribution'],
   publisher: ['creator'],
+  ratingValue: [],
   recipient: ['involvement'],
   references: ['mentions'],
   relation: [],
@@ -434,6 +438,7 @@ export type CreativeWorkAndChildren =
   | CollectionAndChildren
   | MediaObjectAndChildren
   | MessageAndChildren
+  | MovieAndChildren
   | MovingImageAndChildren
   | MusicAlbumAndChildren
   | MusicRecordingAndChildren
@@ -448,7 +453,8 @@ export type CreativeWorkAndChildren =
   | RevisionAndChildren
   | SoftwareAndChildren
   | SoftwareSourceCodeAndChildren
-  | StillImageAndChildren;
+  | StillImageAndChildren
+  | TVSeriesAndChildren;
 
 const CreativeWorkProperties = {
   ...EntityProperties,
@@ -1152,12 +1158,16 @@ export const CommandSchema: z.ZodType<Command> = z
 // Response, child of https://schema.chronicle.app/CreativeWork
 export interface Response extends Omit<CreativeWork, '@type'> {
   '@type': 'Response';
+  bestRating?: number;
+  ratingValue?: number;
 }
 
 export type ResponseAndChildren = Response | CommentAndChildren;
 
 const ResponseProperties = {
   ...CreativeWorkProperties,
+  bestRating: z.lazy(() => z.number()).optional(),
+  ratingValue: z.lazy(() => z.number()).optional(),
 };
 
 export const ResponseSchema: z.ZodType<Response> = z
@@ -1905,6 +1915,24 @@ export const MoveActionSchema: z.ZodType<MoveAction> = z
   .object({
     '@type': z.literal('MoveAction'),
     ...MoveActionProperties,
+  })
+  .superRefine(requireNodeIdentity);
+
+// Movie, child of https://schema.chronicle.app/CreativeWork
+export interface Movie extends Omit<CreativeWork, '@type'> {
+  '@type': 'Movie';
+}
+
+export type MovieAndChildren = Movie;
+
+const MovieProperties = {
+  ...CreativeWorkProperties,
+};
+
+export const MovieSchema: z.ZodType<Movie> = z
+  .object({
+    '@type': z.literal('Movie'),
+    ...MovieProperties,
   })
   .superRefine(requireNodeIdentity);
 
@@ -2742,6 +2770,24 @@ export const StillImageSchema: z.ZodType<StillImage> = z
   })
   .superRefine(requireNodeIdentity);
 
+// TVSeries, child of https://schema.chronicle.app/CreativeWork
+export interface TVSeries extends Omit<CreativeWork, '@type'> {
+  '@type': 'TVSeries';
+}
+
+export type TVSeriesAndChildren = TVSeries;
+
+const TVSeriesProperties = {
+  ...CreativeWorkProperties,
+};
+
+export const TVSeriesSchema: z.ZodType<TVSeries> = z
+  .object({
+    '@type': z.literal('TVSeries'),
+    ...TVSeriesProperties,
+  })
+  .superRefine(requireNodeIdentity);
+
 // Tag, child of https://schema.chronicle.app/Entity
 export interface Tag extends Omit<Entity, '@type'> {
   '@type': 'Tag';
@@ -2974,6 +3020,8 @@ export const TaskAndChildrenSchema = TaskSchema;
 
 export const TagAndChildrenSchema = TagSchema;
 
+export const TVSeriesAndChildrenSchema = TVSeriesSchema;
+
 export const StillImageAndChildrenSchema = StillImageSchema;
 
 export const SoftwareSourceCodeAndChildrenSchema = SoftwareSourceCodeSchema;
@@ -3108,6 +3156,8 @@ export const OrganizationAndChildrenSchema: z.ZodType<OrganizationAndChildren> =
 export const MusicAlbumAndChildrenSchema = MusicAlbumSchema;
 
 export const MovingImageAndChildrenSchema = MovingImageSchema;
+
+export const MovieAndChildrenSchema = MovieSchema;
 
 export const MoveActionAndChildrenSchema: z.ZodType<MoveActionAndChildren> = z
   .discriminatedUnion('@type', [
@@ -3998,6 +4048,11 @@ export const CreativeWorkAndChildrenSchema: z.ZodType<CreativeWorkAndChildren> =
     }),
 
     z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
+    }),
+
+    z.object({
       '@type': z.literal('StillImage'),
       ...StillImageProperties,
     }),
@@ -4060,6 +4115,11 @@ export const CreativeWorkAndChildrenSchema: z.ZodType<CreativeWorkAndChildren> =
     z.object({
       '@type': z.literal('MovingImage'),
       ...MovingImageProperties,
+    }),
+
+    z.object({
+      '@type': z.literal('Movie'),
+      ...MovieProperties,
     }),
 
     z.object({
@@ -4366,6 +4426,11 @@ export const EntityAndChildrenSchema: z.ZodType<EntityAndChildren> = z
     }),
 
     z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
+    }),
+
+    z.object({
       '@type': z.literal('StillImage'),
       ...StillImageProperties,
     }),
@@ -4428,6 +4493,11 @@ export const EntityAndChildrenSchema: z.ZodType<EntityAndChildren> = z
     z.object({
       '@type': z.literal('MovingImage'),
       ...MovingImageProperties,
+    }),
+
+    z.object({
+      '@type': z.literal('Movie'),
+      ...MovieProperties,
     }),
 
     z.object({
@@ -4989,6 +5059,11 @@ export const BaseAndChildrenSchema: z.ZodType<BaseAndChildren> = z
     }),
 
     z.object({
+      '@type': z.literal('TVSeries'),
+      ...TVSeriesProperties,
+    }),
+
+    z.object({
       '@type': z.literal('StillImage'),
       ...StillImageProperties,
     }),
@@ -5051,6 +5126,11 @@ export const BaseAndChildrenSchema: z.ZodType<BaseAndChildren> = z
     z.object({
       '@type': z.literal('MovingImage'),
       ...MovingImageProperties,
+    }),
+
+    z.object({
+      '@type': z.literal('Movie'),
+      ...MovieProperties,
     }),
 
     z.object({
