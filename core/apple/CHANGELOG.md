@@ -1,5 +1,11 @@
 # @chronicle.app/apple
 
+## 0.6.0
+
+### Minor Changes
+
+- 668d1fb: Arc Timeline downloads day files that iCloud Drive keeps only in the cloud, rather than failing with `Unknown system error -11`. It downloads the next files with each one, so a run waits on batches. `readICloudFile` in `@chronicle.app/apple` reads any file in iCloud Drive this way.
+
 ## 0.5.0
 
 ### Minor Changes

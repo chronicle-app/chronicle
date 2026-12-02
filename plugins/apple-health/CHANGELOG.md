@@ -1,5 +1,15 @@
 # @chronicle.app/apple-health
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [668d1fb]
+- Updated dependencies [aaa7f9f]
+- Updated dependencies [057d92d]
+  - @chronicle.app/apple@0.6.0
+  - @chronicle.app/logging@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
