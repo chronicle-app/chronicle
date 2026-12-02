@@ -5,7 +5,12 @@ import { mkdirSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PersonSchema } from '@chronicle.app/schema';
-import { getICloudAccount, buildICloudPersonSchema, ContactCache } from '../dist/index.js';
+import {
+  getICloudAccount,
+  buildICloudPersonSchema,
+  ContactCache,
+  readICloudFile,
+} from '../dist/index.js';
 
 /** A keyed archive of one string, as `plutil -convert xml1` prints it. */
 const archived = value =>
@@ -142,4 +147,49 @@ test('read-only contact cache combines databases and resolves email, phone and a
   );
   // An empty cache must not fall back to the host's own contacts.
   assert.equal(new ContactCache([]).lookupByHandle('nobody@example.com'), null);
+});
+
+test('an iCloud Drive file not yet on the Mac is downloaded, with the files read next, then read', async () => {
+  // macOS fails a read of a placeholder with EDEADLK, which Node reports as errno -11.
+  const notDownloaded = () => Object.assign(new Error('Unknown system error -11'), { errno: -11 });
+  const calls = [];
+  let reads = 0;
+  const options = {
+    platform: 'darwin',
+    alsoDownload: ['/drive/b.json.gz'],
+    async sleep() {},
+    async run(command, args) {
+      calls.push([command, args]);
+    },
+    async read() {
+      if (++reads < 3) throw notDownloaded();
+      return Buffer.from('day');
+    },
+  };
+  assert.equal(String(await readICloudFile('/drive/a.json.gz', options)), 'day');
+  assert.deepEqual(calls, [
+    ['/usr/bin/brctl', ['download', '/drive/a.json.gz', '/drive/b.json.gz']],
+  ]);
+
+  // A file that never arrives fails as a missing input; other errors pass through.
+  await assert.rejects(
+    readICloudFile('/drive/a.json.gz', {
+      ...options,
+      timeoutMs: 1000,
+      async read() {
+        throw notDownloaded();
+      },
+    }),
+    { code: 'input-not-found' }
+  );
+  const missing = Object.assign(new Error('missing'), { code: 'ENOENT' });
+  await assert.rejects(
+    readICloudFile('/drive/a.json.gz', {
+      ...options,
+      async read() {
+        throw missing;
+      },
+    }),
+    missing
+  );
 });

@@ -6,9 +6,9 @@ import {
   type Survey,
   type SurveyOptions,
 } from '@chronicle.app/etl';
-import { buildICloudPersonSchema } from '@chronicle.app/apple';
+import { buildICloudPersonSchema, readICloudFile } from '@chronicle.app/apple';
 import { AgentAndChildren } from '@chronicle.app/schema';
-import { readFile, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { z } from 'zod';
@@ -17,6 +17,15 @@ import ArcTimelineTransformer from './ArcTimelineTransformer.js';
 
 // A daily backup file is named for the UTC day it covers ("YYYY-MM-DD.json.gz").
 const DAILY_FILE = /^(\d{4}-\d{2}-\d{2})\.json\.gz$/;
+
+// How many of the next day files to download alongside one iCloud Drive
+// hasn't downloaded yet, so a run waits on a batch rather than on each file.
+const DOWNLOAD_AHEAD = 16;
+
+// The paths of the day files after the i-th, which a run reads next.
+function nextPaths(dayFiles: { path: string }[], i: number): string[] {
+  return dayFiles.slice(i + 1, i + 1 + DOWNLOAD_AHEAD).map(f => f.path);
+}
 
 // Arc Timeline's iCloud Drive container, where the app writes its daily backup.
 const DEFAULT_EXPORTS = `${process.env.HOME}/Library/Mobile Documents/iCloud~com~bigpaua~Arc-Timeline-Editor/Documents/Exports`;
@@ -93,14 +102,14 @@ export class ArcTimelineExtractor extends Extractor<typeof ArcTimelineExtractor>
       place?: ArcPlace;
     }[] = [];
 
-    for (const { path, key } of dayFiles) {
+    for (const [i, { path, key }] of dayFiles.entries()) {
       // Day keys sort chronologically, so (newest-first) every remaining file
       // is older than `since`; and any file newer than `until` holds nothing in
       // range (an item's earliest day file is its start day).
       if (sinceKey && key < sinceKey) break;
       if (untilKey && key > untilKey) continue;
 
-      const day = await this.readDayFile(path);
+      const day = await this.readDayFile(path, nextPaths(dayFiles, i));
       const places = this.indexPlaces(day.places);
 
       for (const item of day.items.reverse()) {
@@ -165,10 +174,11 @@ export class ArcTimelineExtractor extends Extractor<typeof ArcTimelineExtractor>
     const visits: KindSurvey = { count: 0, ...(options.byMonth && { byMonth: {} }) };
     const travels: KindSurvey = { count: 0, ...(options.byMonth && { byMonth: {} }) };
     // Named by day, newest first, so a range skips whole files as a run does.
-    for (const { path, key } of await this.listDayFiles(dir)) {
+    const dayFiles = await this.listDayFiles(dir);
+    for (const [i, { path, key }] of dayFiles.entries()) {
       if (sinceKey && key < sinceKey) break;
       if (untilKey && key > untilKey) continue;
-      for (const item of (await this.readDayFile(path)).items) {
+      for (const item of (await this.readDayFile(path, nextPaths(dayFiles, i))).items) {
         const { base } = item;
         if (!base || base.deleted || seen.has(base.id)) continue;
         const start = new Date(base.startDate);
@@ -224,12 +234,15 @@ export class ArcTimelineExtractor extends Extractor<typeof ArcTimelineExtractor>
       }
     }
 
-    for (const key of dayKeys) {
+    const paths = [...dayKeys].map(key => join(root, `${key}.json.gz`));
+    for (const [i, path] of paths.entries()) {
       let day: DailyExport;
       try {
-        day = await this.readDayFile(join(root, `${key}.json.gz`));
-      } catch {
-        continue; // Day file missing — trip predates the backup, or a gap.
+        day = await this.readDayFile(path, paths.slice(i + 1, i + 1 + DOWNLOAD_AHEAD));
+      } catch (error) {
+        // Day file missing — trip predates the backup, or a gap.
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+        throw error;
       }
       for (const s of day.samples) {
         if (!s.timelineItemId || !wantIds.has(s.timelineItemId)) continue;
@@ -257,11 +270,11 @@ export class ArcTimelineExtractor extends Extractor<typeof ArcTimelineExtractor>
       // Count distinct items in range (midnight-spanning items appear in two
       // files; the id set keeps the total honest).
       const seen = new Set<string>();
-      for (const { path, key } of dayFiles) {
+      for (const [i, { path, key }] of dayFiles.entries()) {
         if (sinceKey && key < sinceKey) break;
         if (untilKey && key > untilKey) continue;
 
-        const day = await this.readDayFile(path);
+        const day = await this.readDayFile(path, nextPaths(dayFiles, i));
         for (const item of day.items) {
           const { base } = item;
           if (!base || base.deleted) continue;
@@ -323,8 +336,10 @@ export class ArcTimelineExtractor extends Extractor<typeof ArcTimelineExtractor>
       .sort((a, b) => b.key.localeCompare(a.key));
   }
 
-  private async readDayFile(path: string): Promise<DailyExport> {
-    const buf = await readFile(path);
+  // A day file, downloaded from iCloud Drive first if it isn't on this Mac,
+  // along with `alsoDownload`, the files a run reads next.
+  private async readDayFile(path: string, alsoDownload: string[] = []): Promise<DailyExport> {
+    const buf = await readICloudFile(path, { alsoDownload });
     const parsed = JSON.parse(gunzipSync(buf).toString('utf-8')) as DailyExport;
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
