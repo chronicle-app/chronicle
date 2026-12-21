@@ -1937,7 +1937,9 @@ test('a plugin fails with a typed error and exit code, and hints under the summa
   );
 });
 
-test('import puts records in the store, from a file, a pipe or a source, and query reads them', t => {
+test('import puts records in the store, from a file, a pipe or a source, and query reads them', async t => {
+  const { createRequire } = await import('node:module');
+  const { pathToFileURL } = await import('node:url');
   const { dir, env, input, run } = fixture(t);
   const key = ['source', 'sourceId'];
   const person = (sourceId, name) => ({
@@ -2004,6 +2006,43 @@ test('import puts records in the store, from a file, a pipe or a source, and que
   );
   assert.match(success(run('import', 'shell', '--help')), /^ {2}chronicle import shell /m);
   assert.equal(run('import', 'shell', '--output', 'out.json').status, 2);
+
+  // Each record is stored as it's read, not once all are: what a source gave
+  // before it failed is in the store.
+  const etlPath = createRequire(bin)
+    .resolve.paths('@chronicle.app/etl')
+    .map(root => join(root, '@chronicle.app/etl/dist/index.js'))
+    .find(path => existsSync(path));
+  const plugin = join(dir, 'data/node_modules/cut-short');
+  mkdirSync(plugin, { recursive: true });
+  writeFileSync(
+    join(plugin, 'package.json'),
+    JSON.stringify({
+      name: 'cut-short',
+      type: 'module',
+      main: './index.js',
+      chronicle: { plugin: true },
+    })
+  );
+  writeFileSync(
+    join(plugin, 'index.js'),
+    `
+    import { Extractor } from ${JSON.stringify(pathToFileURL(etlPath).href)};
+    export class CutShort extends Extractor {
+      static source = 'cut-short'; static strategy = 'file'; static delivery = 'export'; static recordTypes = ['messages'];
+      async *extract() {
+        yield this.createRecord(${JSON.stringify(message)});
+        throw new Error('synthetic failure partway');
+      }
+    }`
+  );
+  const cut = run('import', 'cut-short', '--db', join(dir, 'cut.db'));
+  assert.notEqual(cut.status, 0);
+  assert.match(cut.stderr, /synthetic failure partway/);
+  assert.equal(
+    success(run('q', 'type:MessageAction', '--count', '--db', join(dir, 'cut.db'))).trim(),
+    '1'
+  );
 
   // A file that isn't there is missing, not a source to install.
   assert.match(run('import', 'missing.json').stderr, /No file at missing.json/);

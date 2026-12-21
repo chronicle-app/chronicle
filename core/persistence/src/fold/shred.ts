@@ -285,7 +285,7 @@ export function shredAssertion(tx: Tx, ctx: FoldContext, cid: string): void {
       JOIN assertions a ON a.id = o.assertion_id
       WHERE a.claim_cid = ${eventRow.claimCid}
     `);
-    for (const c of affected) ctx.dirtyChain(tx, c.subjectId, c.predicate);
+    for (const c of affected) ctx.dirtyChain(tx, c.subjectId, c.predicate).confirmed = true;
     // Special (action-derived) chains carry no observations, so the join above
     // misses them: reach them through the action the confirmed claim founds
     // (assert `target_key` = action key). Each such action's type implies its
@@ -886,7 +886,7 @@ export function shredAssertion(tx: Tx, ctx: FoldContext, cid: string): void {
       ON CONFLICT DO NOTHING
     `);
     if (inserted.changes > 0) {
-      chain.recordNewRow({ validAt: o.validAt, observedAt: o.observedAt });
+      chain.recordNewRow({ ...o, assertionId });
       ctx.trace({
         phase: 'shred',
         step: 'observe',
