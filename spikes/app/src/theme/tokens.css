@@ -1,0 +1,137 @@
+@import '@chronicle.app/design/themes.css';
+
+/*
+ * Every colour, size and length in the app. Nothing else may name one: styles.css
+ * and theme.ts use these, the timeline's canvas reads them, and components have
+ * only class names. `npm run check` holds to that.
+ *
+ * Colours come from Chronicle's shared themes (core/design), so each of those works
+ * here, light and dark.
+ */
+
+/* Registered as colours, so a canvas can read what they come to. */
+@property --ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --ink-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --ink-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --surface-lit {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --accent-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --bar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+
+:root {
+  /* Colour: what each is for, not what it looks like. */
+  --ground: var(--ch-paper);
+  --ink: var(--ch-ink);
+  --accent: var(--ch-accent-text);
+  --surface: color-mix(in oklab, var(--ch-paper) 35%, white);
+  --ink-soft: color-mix(in oklab, var(--ink) 68%, var(--ground));
+  --ink-faint: color-mix(in oklab, var(--ink) 58%, var(--ground));
+  --rule: color-mix(in oklab, var(--ink) 14%, var(--ground));
+  --surface-lit: color-mix(in oklab, var(--ink) 7%, var(--ground));
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--ground));
+  --bar: color-mix(in oklab, var(--ink) 34%, var(--ground));
+
+  /* Type */
+  --font: -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-s: 12px;
+  --text-m: 14px;
+  --text-l: 18px;
+  --text-xl: 26px;
+  --line: 1.45;
+  --weight: 400;
+  --weight-strong: 600;
+
+  /* Space */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 14px;
+  --space-l: 24px;
+  --space-xl: 44px;
+
+  /* Shape */
+  --hairline: 1px;
+  --radius: 8px;
+  --radius-round: 999px;
+  --focus: 2px;
+
+  /* Icons */
+  --icon-s: 14px;
+  --icon-m: 18px;
+  --icon-l: 26px;
+  --icon-stroke: 1.75;
+
+  /* Layout */
+  --bar-height: 52px;
+  --panel: 380px;
+  --reading: 760px;
+  --label: 120px;
+  --clock: 52px;
+  --tile: 230px;
+
+  /* The timeline: the canvas reads these. */
+  --timeline-dates: 116px;
+  --timeline-row: 30px;
+  --timeline-marker: 22px;
+  --timeline-bars: 420px;
+  --timeline-line: 2px;
+}
+
+[data-mantine-color-scheme='dark'] {
+  --ground: var(--ch-ground);
+  --ink: var(--ch-ground-text);
+  --accent: var(--ch-accent-on-ground);
+  --surface: var(--ch-ground-raised);
+}
+
+@media (max-width: 800px) {
+  :root {
+    --panel: 100%;
+    --label: 88px;
+    --timeline-dates: 78px;
+    --timeline-bars: 200px;
+  }
+}

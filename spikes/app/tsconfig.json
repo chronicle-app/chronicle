@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@chronicle.app/persistence/node": ["../../core/persistence/src/node.ts"],
+      "@chronicle.app/persistence": ["../../core/persistence/src/index.ts"],
+      "@chronicle.app/schema": ["../../core/schema/src/index.ts"],
+      "@chronicle.app/cql": ["../../core/cql/src/index.ts"],
+      "@chronicle.app/design/*": ["../../core/design/*"]
+    }
+  },
+  "include": ["src", "server", "vite.config.ts"]
+}

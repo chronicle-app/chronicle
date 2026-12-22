@@ -1,0 +1,367 @@
+/* How each component looks. Values come from tokens.css. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  font-size: var(--text-m);
+  line-height: var(--line);
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+  font-size: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: var(--focus) solid var(--accent);
+  outline-offset: var(--focus);
+}
+
+/* ---- The app around the pages ---- */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.shell-bar {
+  display: flex;
+  flex: none;
+  gap: var(--space-l);
+  align-items: center;
+  height: var(--bar-height);
+  padding: 0 var(--space-m);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.shell-name {
+  font-weight: var(--weight-strong);
+}
+.shell-link {
+  color: var(--ink-soft);
+}
+.shell-link:hover,
+.shell-link[aria-current='page'] {
+  color: var(--ink);
+}
+.shell-link[aria-current='page'] {
+  font-weight: var(--weight-strong);
+}
+.shell-end {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  margin-left: auto;
+}
+.shell-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  max-width: var(--reading);
+  padding: var(--space-l) var(--space-m) var(--space-xl);
+  margin: 0 auto;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: var(--space-m);
+}
+.heading {
+  font-size: var(--text-l);
+  font-weight: var(--weight-strong);
+}
+.subheading {
+  font-weight: var(--weight-strong);
+}
+.note {
+  color: var(--ink-soft);
+}
+.code {
+  font-family: var(--font-code);
+  font-size: var(--text-s);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Icons ---- */
+
+.icon {
+  flex: none;
+  width: var(--icon-s);
+  height: var(--icon-s);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon[data-size='m'] {
+  width: var(--icon-m);
+  height: var(--icon-m);
+}
+.icon[data-size='l'] {
+  width: var(--icon-l);
+  height: var(--icon-l);
+}
+
+/* ---- Small parts ---- */
+
+.type,
+.source,
+.when {
+  font-size: var(--text-s);
+  color: var(--ink-soft);
+}
+.type {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+.when {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Entities ---- */
+
+.chip {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: center;
+  max-width: 100%;
+  padding: 0 var(--space-s);
+  background: var(--surface);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius-round);
+}
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card {
+  display: flex;
+  gap: var(--space-m);
+  align-items: flex-start;
+  padding: var(--space-m);
+  background: var(--surface);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius);
+}
+a.chip:hover,
+a.card:hover {
+  border-color: var(--ink-faint);
+}
+.card-words {
+  min-width: 0;
+}
+.card-title {
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.entity-head {
+  display: flex;
+  gap: var(--space-m);
+  align-items: center;
+}
+.entity-title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Facts and relationships: a label, and what it is ---- */
+
+.facts {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  gap: var(--space-s) var(--space-m);
+  align-items: baseline;
+}
+.facts-label {
+  color: var(--ink-soft);
+}
+.facts-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Actions and days ---- */
+
+.action {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius);
+}
+a.action:hover,
+.action[data-on] {
+  background: var(--surface-lit);
+}
+.action-time {
+  flex: none;
+  width: var(--clock);
+}
+.action-words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.action-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.day-date {
+  padding-bottom: var(--space-xs);
+  font-weight: var(--weight-strong);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.day-rows {
+  padding-top: var(--space-xs);
+}
+
+/* ---- The timeline ---- */
+
+.timeline {
+  display: flex;
+  height: 100%;
+}
+.timeline-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.timeline-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: default;
+}
+/* Its keys work wherever you are on the page, and what you're on is marked in it. */
+.timeline-canvas:focus-visible {
+  outline: none;
+}
+.timeline-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-l);
+  width: var(--panel);
+  padding: var(--space-l) var(--space-m);
+  overflow-y: auto;
+  border-left: var(--hairline) solid var(--rule);
+}
+.keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-s) var(--space-m);
+  align-items: center;
+}
+
+/* ---- The kitchen sink ---- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-top: var(--space-m);
+  border-top: var(--hairline) solid var(--rule);
+}
+.swatch {
+  height: var(--space-xl);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--radius);
+}
+.swatch[data-token='ground'] {
+  background: var(--ground);
+}
+.swatch[data-token='surface'] {
+  background: var(--surface);
+}
+.swatch[data-token='surface-lit'] {
+  background: var(--surface-lit);
+}
+.swatch[data-token='rule'] {
+  background: var(--rule);
+}
+.swatch[data-token='bar'] {
+  background: var(--bar);
+}
+.swatch[data-token='ink-faint'] {
+  background: var(--ink-faint);
+}
+.swatch[data-token='ink-soft'] {
+  background: var(--ink-soft);
+}
+.swatch[data-token='ink'] {
+  background: var(--ink);
+}
+.swatch[data-token='accent-soft'] {
+  background: var(--accent-soft);
+}
+.swatch[data-token='accent'] {
+  background: var(--accent);
+}
+.sample[data-text='s'] {
+  font-size: var(--text-s);
+}
+.sample[data-text='m'] {
+  font-size: var(--text-m);
+}
+.sample[data-text='l'] {
+  font-size: var(--text-l);
+}
+.sample[data-text='xl'] {
+  font-size: var(--text-xl);
+}
+
+@media (max-width: 800px) {
+  .shell-bar {
+    gap: var(--space-m);
+  }
+  .shell-store {
+    display: none;
+  }
+  .timeline {
+    flex-direction: column;
+  }
+  .timeline-panel {
+    height: 40%;
+    border-top: var(--hairline) solid var(--rule);
+    border-left: none;
+  }
+}
