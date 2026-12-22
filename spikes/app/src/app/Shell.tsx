@@ -2,6 +2,7 @@ import { Button, Menu, SegmentedControl, useMantineColorScheme } from '@mantine/
 import { currentTheme, setTheme, THEMES } from '@chronicle.app/design/themes.js';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { LOOKS, setLook, useLook } from '../theme/looks.ts';
 import { useStatus } from './data.ts';
 
 export function Shell() {
@@ -34,6 +35,7 @@ export function Shell() {
 
 function ThemeMenu() {
   const { colorScheme, setColorScheme } = useMantineColorScheme();
+  const look = useLook();
   const [theme, setCurrent] = useState(currentTheme);
   return (
     <Menu position="bottom-end" closeOnItemClick={false}>
@@ -51,20 +53,32 @@ function ThemeMenu() {
             { value: 'auto', label: 'Auto' },
           ]}
         />
-        <Menu.Label>Dark colour</Menu.Label>
-        {THEMES.map(({ id, label }) => (
+        <Menu.Label>Theme</Menu.Label>
+        {LOOKS.map(({ id, label }) => (
           <Menu.Item
             key={id}
-            aria-current={id === theme || undefined}
-            rightSection={id === theme && '✓'}
-            onClick={() => {
-              setTheme(id);
-              setCurrent(id);
-            }}
+            aria-current={id === look || undefined}
+            rightSection={id === look && '✓'}
+            onClick={() => setLook(id)}
           >
             {label}
           </Menu.Item>
         ))}
+        {look === 'paper' && <Menu.Label>Paper's dark colour</Menu.Label>}
+        {look === 'paper' &&
+          THEMES.map(({ id, label }) => (
+            <Menu.Item
+              key={id}
+              aria-current={id === theme || undefined}
+              rightSection={id === theme && '✓'}
+              onClick={() => {
+                setTheme(id);
+                setCurrent(id);
+              }}
+            >
+              {label}
+            </Menu.Item>
+          ))}
       </Menu.Dropdown>
     </Menu>
   );

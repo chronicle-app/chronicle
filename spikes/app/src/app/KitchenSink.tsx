@@ -1,8 +1,20 @@
-import { Alert, Button, Kbd, Skeleton, TextInput } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Kbd,
+  SegmentedControl,
+  Skeleton,
+  TextInput,
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from '@mantine/core';
+import { useHotkeys } from '@mantine/hooks';
 import { useState, type ReactNode } from 'react';
 import type { Entity } from '../client/types.ts';
 import { CLASSES, isAction } from '../schema/classes.ts';
 import { iconClass } from '../schema/icons.ts';
+import { LOOKS, setLook, useLook, type Look } from '../theme/looks.ts';
+import { Timeline } from '../timeline/Timeline.tsx';
 import {
   ActionDetails,
   ActionRow,
@@ -16,7 +28,7 @@ import {
   When,
 } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
-import { useCount, useCql, useThing } from './data.ts';
+import { life, useCount, useCql, useThing, yourLife } from './data.ts';
 
 /** Every part of the theme and every component, with whatever the archive has in it. */
 
@@ -29,8 +41,10 @@ const COLOURS = [
   'ink-faint',
   'ink-soft',
   'ink',
-  'accent-soft',
   'accent',
+  'on-accent',
+  'accent-soft',
+  'accent-text',
 ];
 const SIZES = ['s', 'm', 'l', 'xl'];
 
@@ -38,11 +52,9 @@ export function KitchenSink() {
   return (
     <div className="page">
       <h1 className="entity-title">Kitchen sink</h1>
+      <Switcher />
 
-      <Section
-        title="Colours"
-        note="Named for what they're for. Change the theme at the top right."
-      >
+      <Section title="Colours" note="Named for what they're for.">
         <div className="tiles">
           {COLOURS.map(token => (
             <div key={token}>
@@ -75,6 +87,10 @@ export function KitchenSink() {
         <Skeleton height="var(--space-l)" />
       </Section>
 
+      <Section title="Timeline" note="Click to go closer.">
+        <Preview />
+      </Section>
+
       <Newest />
       <Entities />
       <AskAnything />
@@ -82,6 +98,50 @@ export function KitchenSink() {
     </div>
   );
 }
+
+/** Changes the theme from anywhere on the page, by a click or a key. */
+function Switcher() {
+  const look = useLook();
+  const scheme = useComputedColorScheme();
+  const { setColorScheme } = useMantineColorScheme();
+  const flip = () => setColorScheme(scheme === 'dark' ? 'light' : 'dark');
+  useHotkeys([
+    ...LOOKS.map(({ id }, i): [string, () => void] => [String(i + 1), () => setLook(id)]),
+    ['D', flip],
+  ]);
+  return (
+    <div className="switcher">
+      <SegmentedControl
+        aria-label="Theme"
+        value={look}
+        onChange={to => setLook(to as Look)}
+        data={LOOKS.map(({ id, label }) => ({ value: id, label }))}
+      />
+      <Button onClick={flip}>{scheme === 'dark' ? 'Light' : 'Dark'}</Button>
+      <span className="note">
+        Or press <Kbd>1</Kbd> to <Kbd>{LOOKS.length}</Kbd>, and <Kbd>D</Kbd>
+      </span>
+    </div>
+  );
+}
+
+const nothing = () => {};
+const Preview = () => (
+  <Asked query={useCount(yourLife(), 'timestamp:hour')}>
+    {hours => (
+      <div className="preview">
+        <Timeline
+          still
+          source={life}
+          counts={hours}
+          onSelect={nothing}
+          onView={nothing}
+          onOpen={nothing}
+        />
+      </div>
+    )}
+  </Asked>
+);
 
 function Section({
   title,

@@ -344,9 +344,10 @@ export class TimelineEngine {
     g.fillStyle = k.ground;
     g.fillRect(0, 0, width, k.row * 1.3);
     g.textAlign = 'left';
-    g.font = k.fontStrong;
+    g.font = k.fontTitle;
     g.fillStyle = k.ink;
-    g.fillText(name(this.at), k.gap, k.row * 0.7);
+    const title = name(this.at);
+    g.fillText(k.caps ? title.toUpperCase() : title, k.gap, k.row * 0.7);
     g.fillStyle = k.rule;
     g.fillRect(0, k.row * 1.3, width, 1);
   }
@@ -365,13 +366,17 @@ export class TimelineEngine {
     for (let bin = Math.floor(this.timeAt(height) / size); bin <= this.timeAt(0) / size; bin++) {
       const n = bins.get(bin);
       // By its root, so a quiet stretch can still be seen beside a busy one.
-      if (n)
-        g.fillRect(
-          k.dates + k.gap / 2,
-          this.yOf((bin + 1) * size),
-          Math.sqrt(n / most) * room,
-          tall
-        );
+      if (!n) continue;
+      const wide = Math.sqrt(n / most) * room;
+      g.beginPath();
+      const round = Math.min(k.barRadius, tall / 2, wide / 2);
+      g.roundRect(k.dates + k.gap / 2, this.yOf((bin + 1) * size), wide, tall, [
+        0,
+        round,
+        round,
+        0,
+      ]);
+      g.fill();
     }
   }
 
@@ -427,10 +432,11 @@ export class TimelineEngine {
       g.strokeStyle = chosen ? k.accent : k.bar;
       g.lineWidth = 1;
       g.beginPath();
-      g.arc(k.dates, y, k.marker / 2, 0, Math.PI * 2);
+      const round = Math.min(k.markerRadius, k.marker / 2);
+      g.roundRect(k.dates - k.marker / 2, y - k.marker / 2, k.marker, k.marker, round);
       g.fill();
       g.stroke();
-      this.icon(item.action.type, k.dates, y, chosen ? k.ground : k.ink);
+      this.icon(item.action.type, k.dates, y, chosen ? k.onAccent : k.ink);
 
       g.textAlign = 'left';
       g.font = k.fontSmall;

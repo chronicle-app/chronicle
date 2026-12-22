@@ -47,10 +47,15 @@ It only ever reads the archive, and only answers this machine.
 **Icons** are in `src/schema/icons.ts`, by class. A class without one takes its parent's.
 The page and the canvas draw from the same paths.
 
-**Styles** are in three files. `tokens.css` has every value, on top of the themes in
+**Styles** are in one folder. `tokens.css` has every value, on top of the themes in
 `core/design`. `theme.ts` hands them to Mantine and the canvas. `styles.css` has a class
 for each component. A `style` attribute, one of Mantine's style props, or a colour or
 size anywhere else fails the check.
+
+**Themes** are in `looks.css`: Paper, Almanac, Console, Poster and Bloom, each light and
+dark. A theme only sets tokens, so it reaches every component and the canvas. To add one,
+write its block there and its name in `looks.ts`. In the kitchen sink, `1` to `5` change
+the theme and `D` flips light and dark.
 
 ## What it leaves out
 

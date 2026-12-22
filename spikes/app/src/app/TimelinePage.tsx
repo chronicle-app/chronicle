@@ -2,37 +2,12 @@ import { Kbd } from '@mantine/core';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Action } from '../client/types.ts';
-import { fromClock, toClock } from '../timeline/clock.ts';
-import type { Source, View } from '../timeline/engine.ts';
+import { toClock } from '../timeline/clock.ts';
+import type { View } from '../timeline/engine.ts';
 import { Timeline } from '../timeline/Timeline.tsx';
 import { ActionDetails } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
-import { client, useCount } from './data.ts';
-
-const iso = (clock: number) => new Date(fromClock(clock)).toISOString();
-
-/**
- * Everything you did. An archive also knows when a song or a book came out, and
- * that isn't your life, so of what was published it's only what you published.
- */
-const yourLife = (when = '') =>
-  `type:Action -type:PublishAction ${when} | type:PublishAction agent:@me ${when}`;
-
-const source: Source = {
-  async load(from, to) {
-    const found: Action[] = [];
-    let cursor: string | undefined;
-    do {
-      const page = await client.query(
-        yourLife(`timestamp:>="${iso(from)}" timestamp:<"${iso(to)}"`),
-        { limit: 2000, cursor }
-      );
-      found.push(...page.actions);
-      cursor = page.next;
-    } while (cursor);
-    return found;
-  },
-};
+import { iso, life, useCount, yourLife } from './data.ts';
 
 /** Where you are is kept in the address, so a reload or Back comes to the same place. */
 function readView(): View | undefined {
@@ -67,7 +42,7 @@ export function TimelinePage() {
         <div className="timeline">
           <div className="timeline-stage">
             <Timeline
-              source={source}
+              source={life}
               counts={hours}
               start={start}
               onSelect={setSelected}

@@ -6,6 +6,7 @@ body,
   height: 100%;
 }
 body {
+  font-weight: var(--weight);
   font-size: var(--text-m);
   line-height: var(--line);
 }
@@ -92,8 +93,12 @@ a {
   gap: var(--space-m);
 }
 .heading {
+  font-family: var(--font-title);
   font-size: var(--text-l);
-  font-weight: var(--weight-strong);
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
+  text-transform: var(--case-title);
+  letter-spacing: var(--track-title);
 }
 .subheading {
   font-weight: var(--weight-strong);
@@ -154,10 +159,10 @@ a {
   gap: var(--space-xs);
   align-items: center;
   max-width: 100%;
-  padding: 0 var(--space-s);
-  background: var(--surface);
-  border: var(--hairline) solid var(--rule);
-  border-radius: var(--radius-round);
+  padding: 0 var(--chip-pad);
+  background: var(--chip-ground);
+  border: var(--hairline) solid var(--chip-edge);
+  border-radius: var(--radius-chip);
 }
 .chip-name {
   overflow: hidden;
@@ -168,13 +173,18 @@ a {
   display: flex;
   gap: var(--space-m);
   align-items: flex-start;
-  padding: var(--space-m);
+  padding: var(--card-pad);
   background: var(--surface);
-  border: var(--hairline) solid var(--rule);
+  border: 0 solid var(--card-rule);
+  border-width: var(--card-edges);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 a.chip:hover,
-a.card:hover {
+a.card:hover .card-title {
+  color: var(--accent-text);
+}
+a.chip:hover {
   border-color: var(--ink-faint);
 }
 .card-words {
@@ -190,9 +200,12 @@ a.card:hover {
   align-items: center;
 }
 .entity-title {
+  font-family: var(--font-title);
   font-size: var(--text-xl);
-  font-weight: var(--weight-strong);
-  line-height: 1.2;
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
+  text-transform: var(--case-title);
+  letter-spacing: var(--track-title);
   overflow-wrap: anywhere;
 }
 
@@ -299,7 +312,7 @@ a.action:hover,
   flex-direction: column;
   gap: var(--space-m);
   padding-top: var(--space-m);
-  border-top: var(--hairline) solid var(--rule);
+  border-top: var(--rule-section) solid var(--rule-section-colour);
 }
 .swatch {
   height: var(--space-xl);
@@ -335,6 +348,29 @@ a.action:hover,
 }
 .swatch[data-token='accent'] {
   background: var(--accent);
+}
+.swatch[data-token='on-accent'] {
+  background: var(--on-accent);
+}
+.swatch[data-token='accent-text'] {
+  background: var(--accent-text);
+}
+/* Stays in reach however far down you are, to change the theme beside what it changes. */
+.switcher {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-s) 0;
+  background: var(--ground);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.preview {
+  height: var(--preview);
+  border: var(--hairline) solid var(--rule);
 }
 .sample[data-text='s'] {
   font-size: var(--text-s);

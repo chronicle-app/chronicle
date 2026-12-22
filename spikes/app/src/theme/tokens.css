@@ -5,8 +5,8 @@
  * and theme.ts use these, the timeline's canvas reads them, and components have
  * only class names. `npm run check` holds to that.
  *
- * Colours come from Chronicle's shared themes (core/design), so each of those works
- * here, light and dark.
+ * These are the Paper theme, whose colours come from Chronicle's shared ones in
+ * core/design. The others, in looks.css, change what they need to.
  */
 
 /* Registered as colours, so a canvas can read what they come to. */
@@ -50,6 +50,11 @@
   inherits: true;
   initial-value: red;
 }
+@property --on-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
 @property --accent-soft {
   syntax: '<color>';
   inherits: true;
@@ -65,13 +70,16 @@
   /* Colour: what each is for, not what it looks like. */
   --ground: var(--ch-paper);
   --ink: var(--ch-ink);
-  --accent: var(--ch-accent-text);
+  /* Chronicle's red, for fills and marks. As text it's too light to read on paper. */
+  --accent: var(--ch-accent);
+  --accent-text: var(--ch-accent-text);
+  --on-accent: #1b0708;
   --surface: color-mix(in oklab, var(--ch-paper) 35%, white);
   --ink-soft: color-mix(in oklab, var(--ink) 68%, var(--ground));
-  --ink-faint: color-mix(in oklab, var(--ink) 58%, var(--ground));
+  --ink-faint: color-mix(in oklab, var(--ink) 63%, var(--ground));
   --rule: color-mix(in oklab, var(--ink) 14%, var(--ground));
   --surface-lit: color-mix(in oklab, var(--ink) 7%, var(--ground));
-  --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--ground));
+  --accent-soft: color-mix(in oklab, var(--accent) 9%, var(--ground));
   --bar: color-mix(in oklab, var(--ink) 34%, var(--ground));
 
   /* Type */
@@ -84,6 +92,11 @@
   --line: 1.45;
   --weight: 400;
   --weight-strong: 600;
+  --font-title: var(--font);
+  --weight-title: var(--weight-strong);
+  --case-title: none;
+  --track-title: 0em;
+  --leading-title: 1.2;
 
   /* Space */
   --space-xs: 4px;
@@ -95,7 +108,16 @@
   /* Shape */
   --hairline: 1px;
   --radius: 8px;
-  --radius-round: 999px;
+  --radius-chip: 999px;
+  --chip-ground: var(--surface);
+  --chip-edge: var(--rule);
+  --chip-pad: var(--space-s);
+  --card-edges: var(--hairline);
+  --card-pad: var(--space-m);
+  --card-rule: var(--rule);
+  --shadow: none;
+  --rule-section: var(--hairline);
+  --rule-section-colour: var(--rule);
   --focus: 2px;
 
   /* Icons */
@@ -111,19 +133,23 @@
   --label: 120px;
   --clock: 52px;
   --tile: 230px;
+  --preview: 420px;
 
   /* The timeline: the canvas reads these. */
   --timeline-dates: 116px;
   --timeline-row: 30px;
   --timeline-marker: 22px;
   --timeline-bars: 420px;
+  --timeline-marker-radius: 999px;
   --timeline-line: 2px;
+  --timeline-bar-radius: 0px;
 }
 
 [data-mantine-color-scheme='dark'] {
   --ground: var(--ch-ground);
   --ink: var(--ch-ground-text);
-  --accent: var(--ch-accent-on-ground);
+  --accent-text: color-mix(in oklab, var(--ch-accent-on-ground) 72%, white);
+  --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--ground));
   --surface: var(--ch-ground-raised);
 }
 

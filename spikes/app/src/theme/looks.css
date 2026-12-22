@@ -1,0 +1,211 @@
+/*
+ * The themes. Each is a set of values for the tokens in tokens.css and nothing more:
+ * no component is named here, so a theme can't miss one. All of them are built round
+ * #E35051, Chronicle's red, and each has a light and a dark side.
+ *
+ * Paper is tokens.css as it stands. To add one: a block here, and its name in looks.ts.
+ */
+
+/* ---- Almanac: a printed book. Serifs, black on white, thin rules, no boxes. ---- */
+
+[data-look='almanac'] {
+  --ground: #fffefb;
+  --ink: #16130f;
+  --surface: var(--ground);
+  --accent-text: #b8383a;
+  --bar: #16130f;
+
+  --font: 'Iowan Old Style', Charter, 'Palatino Linotype', Georgia, serif;
+  --font-title: 'Iowan Old Style', Charter, 'Palatino Linotype', Georgia, serif;
+  --weight-strong: 700;
+  --weight-title: 400;
+  --track-title: -0.015em;
+  --text-s: 13px;
+  --text-m: 16px;
+  --text-l: 24px;
+  --text-xl: 46px;
+  --line: 1.55;
+
+  --space-s: 10px;
+  --space-m: 18px;
+  --space-l: 34px;
+  --space-xl: 64px;
+
+  --radius: 0px;
+  --radius-chip: 0px;
+  --chip-ground: transparent;
+  --chip-edge: transparent;
+  --chip-pad: 0px;
+  --card-edges: 1px 0 0;
+  --card-pad: 14px 0;
+  --card-rule: var(--ink);
+  --rule-section: 3px;
+  --rule-section-colour: var(--ink);
+
+  --reading: 820px;
+  --timeline-row: 34px;
+  --timeline-line: 1px;
+}
+[data-look='almanac'][data-mantine-color-scheme='dark'] {
+  --ground: #14120f;
+  --ink: #f3eee3;
+  --accent-text: #f0716c;
+  --bar: #f3eee3;
+}
+
+/* ---- Console: an instrument. One width of letter, tight, square, cold greys. ---- */
+
+[data-look='console'] {
+  --ground: #e4e8ea;
+  --ink: #11181c;
+  --surface: #eff2f3;
+  --accent-text: #a92c30;
+
+  --font: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --font-title: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --weight-title: 600;
+  --case-title: uppercase;
+  --track-title: 0.06em;
+  --text-s: 11px;
+  --text-m: 12px;
+  --text-l: 13px;
+  --text-xl: 17px;
+  --line: 1.35;
+
+  --space-xs: 2px;
+  --space-s: 6px;
+  --space-m: 10px;
+  --space-l: 16px;
+  --space-xl: 28px;
+
+  --radius: 0px;
+  --radius-chip: 0px;
+  --chip-pad: 5px;
+  --bar-height: 38px;
+  --icon-s: 13px;
+  --icon-m: 15px;
+  --icon-l: 18px;
+
+  --reading: 980px;
+  --tile: 210px;
+  --panel: 340px;
+  --timeline-row: 22px;
+  --timeline-marker: 17px;
+  --timeline-marker-radius: 0px;
+  --timeline-line: 1px;
+  --timeline-bars: 640px;
+}
+[data-look='console'][data-mantine-color-scheme='dark'] {
+  --ground: #0b0f11;
+  --ink: #c9d6da;
+  --surface: #12181b;
+  --accent-text: #ff7472;
+}
+
+/* ---- Poster: the red itself, edge to edge, with heavy black type on it. ---- */
+
+[data-look='poster'] {
+  --ground: #e35051;
+  --ink: #1b0708;
+  --surface: #fbeee6;
+  --surface-lit: #ea7470;
+  --ink-soft: #2b0a0b;
+  --ink-faint: #2b0a0b;
+  --rule: #1b0708;
+  --bar: #1b0708;
+  --accent: #1b0708;
+  --accent-text: #1b0708;
+  --on-accent: #fbeee6;
+  --accent-soft: #fbeee6;
+
+  --font: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  --font-title: 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif;
+  --weight: 500;
+  --weight-strong: 700;
+  --weight-title: 800;
+  --case-title: uppercase;
+  --track-title: -0.02em;
+  --leading-title: 0.95;
+  --text-m: 15px;
+  --text-l: 30px;
+  --text-xl: 76px;
+
+  --space-l: 28px;
+  --space-xl: 56px;
+  --hairline: 2px;
+  --radius: 0px;
+  --radius-chip: 0px;
+  --rule-section: 6px;
+  --rule-section-colour: var(--ink);
+  --icon-stroke: 2.25;
+  --icon-l: 56px;
+
+  --reading: 900px;
+  --timeline-row: 34px;
+  --timeline-marker: 26px;
+  --timeline-line: 4px;
+  --timeline-bars: 640px;
+}
+[data-look='poster'][data-mantine-color-scheme='dark'] {
+  --ground: #170607;
+  --ink: #f0706c;
+  --surface: #2a0c0d;
+  --surface-lit: #3a1113;
+  --ink-soft: #ea6563;
+  --ink-faint: #e35051;
+  --rule: #e35051;
+  --bar: #e35051;
+  --accent: #e35051;
+  --accent-text: #f0706c;
+  --on-accent: #170607;
+  --accent-soft: #3a1113;
+}
+
+/* ---- Bloom: soft. Blush, big round corners, shadows where there'd be lines. ---- */
+
+[data-look='bloom'] {
+  --ground: #fbe9e6;
+  --ink: #3f1b27;
+  --surface: #fffafa;
+  --accent-text: #a82c33;
+  --bar: #efa39d;
+  --rule: #f3d5d1;
+
+  --font: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-title: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --weight-title: 700;
+  --text-m: 15px;
+  --text-l: 21px;
+  --text-xl: 34px;
+  --line: 1.5;
+
+  --space-s: 10px;
+  --space-m: 18px;
+  --space-l: 30px;
+  --space-xl: 54px;
+
+  --radius: 22px;
+  --chip-edge: transparent;
+  --chip-pad: 12px;
+  --card-edges: 0;
+  --shadow: 0 6px 22px rgb(178 51 57 / 13%);
+  --rule-section: 0px;
+  --bar-height: 60px;
+  --icon-m: 22px;
+  --icon-l: 34px;
+  --icon-stroke: 2;
+
+  --timeline-row: 38px;
+  --timeline-marker: 28px;
+  --timeline-line: 6px;
+  --timeline-bar-radius: 6px;
+}
+[data-look='bloom'][data-mantine-color-scheme='dark'] {
+  --ground: #2b1822;
+  --ink: #fbe3e1;
+  --surface: #3b2330;
+  --accent-text: #ff9089;
+  --bar: #a8545c;
+  --rule: #4c2f3d;
+  --shadow: 0 6px 22px rgb(0 0 0 / 28%);
+}

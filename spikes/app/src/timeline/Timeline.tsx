@@ -12,10 +12,20 @@ interface TimelineProps {
   onSelect: (action: Action | null) => void;
   onView: (view: View) => void;
   onOpen: () => void;
+  /** One among other things on a page, which keeps the page's keys and scrolling for itself. */
+  still?: boolean;
 }
 
 /** The canvas, its size, its keys and its colours. What to draw is the engine's. */
-export function Timeline({ source, counts, start, onSelect, onView, onOpen }: TimelineProps) {
+export function Timeline({
+  source,
+  counts,
+  start,
+  onSelect,
+  onView,
+  onOpen,
+  still,
+}: TimelineProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<TimelineEngine>(null);
   const latest = useRef({ onSelect, onView, onOpen });
@@ -66,10 +76,16 @@ export function Timeline({ source, counts, start, onSelect, onView, onOpen }: Ti
     };
     /** `chronicle-theme` is said by core/design when the theme changes. */
     const recolour = () => made.setTokens(readTokens(element));
+    document.addEventListener('chronicle-theme', recolour);
+    if (still)
+      return () => {
+        made.destroy();
+        watch.disconnect();
+        document.removeEventListener('chronicle-theme', recolour);
+      };
     addEventListener('keydown', down);
     addEventListener('keyup', up);
     addEventListener('blur', away);
-    document.addEventListener('chronicle-theme', recolour);
     element.addEventListener('wheel', wheel, { passive: false });
     return () => {
       made.destroy();
@@ -80,7 +96,7 @@ export function Timeline({ source, counts, start, onSelect, onView, onOpen }: Ti
       document.removeEventListener('chronicle-theme', recolour);
       element.removeEventListener('wheel', wheel);
     };
-  }, [source, counts]);
+  }, [source, counts, still]);
 
   useEffect(() => engine.current?.setTokens(readTokens(canvas.current!)), [scheme]);
 

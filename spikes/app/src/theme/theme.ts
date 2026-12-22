@@ -1,7 +1,13 @@
 import '@mantine/core/styles.css';
 import './tokens.css';
+import './looks.css';
 import './styles.css';
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core';
+import {
+  createTheme,
+  defaultVariantColorsResolver,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core';
 
 /** Mantine, set from Chronicle's tokens. Its own colours and sizes never show. */
 
@@ -23,7 +29,11 @@ export const theme = createTheme({
   spacing: scale('space'),
   defaultRadius: 'md',
   radius: { md: 'var(--radius)' },
-  headings: { fontWeight: 'var(--weight-strong)' },
+  headings: { fontWeight: 'var(--weight-title)', fontFamily: 'var(--font-title)' },
+  variantColorResolver: input => ({
+    ...defaultVariantColorsResolver(input),
+    ...(input.variant === 'filled' && { color: 'var(--on-accent)' }),
+  }),
   components: {
     ActionIcon: { defaultProps: { variant: 'subtle' } },
     Button: { defaultProps: { variant: 'default', size: 'xs' } },
@@ -41,17 +51,17 @@ const colours = {
   '--mantine-color-text': 'var(--ink)',
   '--mantine-color-dimmed': 'var(--ink-soft)',
   '--mantine-color-placeholder': 'var(--ink-faint)',
-  '--mantine-color-anchor': 'var(--accent)',
+  '--mantine-color-anchor': 'var(--accent-text)',
   '--mantine-color-default': 'var(--surface)',
   '--mantine-color-default-hover': 'var(--surface-lit)',
   '--mantine-color-default-color': 'var(--ink)',
   '--mantine-color-default-border': 'var(--rule)',
   '--mantine-color-disabled': 'var(--surface-lit)',
   '--mantine-color-disabled-color': 'var(--ink-faint)',
-  '--mantine-color-error': 'var(--accent)',
+  '--mantine-color-error': 'var(--accent-text)',
   '--mantine-color-accent-light': 'var(--accent-soft)',
   '--mantine-color-accent-light-hover': 'var(--accent-soft)',
-  '--mantine-color-accent-light-color': 'var(--accent)',
+  '--mantine-color-accent-light-color': 'var(--accent-text)',
 };
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
@@ -101,16 +111,21 @@ export function readTokens(from: Element) {
     rule: get('rule'),
     lit: get('surface-lit'),
     accent: get('accent'),
+    onAccent: get('on-accent'),
     accentSoft: get('accent-soft'),
     bar: get('bar'),
     font: `${size('text-m')}px ${get('font')}`,
     fontStrong: `${get('weight-strong')} ${size('text-m')}px ${get('font')}`,
+    fontTitle: `${get('weight-title')} ${size('text-m') * 1.15}px ${get('font-title')}`,
+    caps: get('case-title') === 'uppercase',
     fontSmall: `${size('text-s')}px ${get('font')}`,
     dates: size('timeline-dates'),
     row: size('timeline-row'),
     marker: size('timeline-marker'),
     bars: size('timeline-bars'),
+    markerRadius: size('timeline-marker-radius'),
     line: size('timeline-line'),
+    barRadius: size('timeline-bar-radius'),
     icon: size('icon-s'),
     stroke: size('icon-stroke'),
     radius: size('radius'),

@@ -24,7 +24,7 @@ for (const name of readdirSync('src', { recursive: true })) {
   const folder = name.split('/')[0];
   if (path.endsWith('.css')) {
     if (folder !== 'theme') problems.push(`${path}: CSS belongs in src/theme.`);
-    else if (!path.endsWith('tokens.css'))
+    else if (!/(tokens|looks)\.css$/.test(path))
       readFileSync(path, 'utf8')
         .split('\n')
         .forEach((line, i) => {
