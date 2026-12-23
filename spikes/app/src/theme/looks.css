@@ -210,72 +210,83 @@
   --shadow: 0 6px 22px rgb(0 0 0 / 28%);
 }
 
-/* ---- Modernist: Avenir on white. A grid set to the left, headings in a column of
-   their own, black rules, solid discs, and red only where something is measured. ---- */
+/* ---- Modernist: a Swiss company's annual report. Avenir, in few sizes and all of them
+   modest. Numbered sections, a wide margin for their names, everything a table with
+   fine rules, and red kept for the numbers and what's measured. ---- */
 
 [data-look='modernist'] {
   --ground: #ffffff;
-  --ink: #0a0a0a;
+  --ink: #111111;
   --surface: #ffffff;
-  --surface-lit: #f0f0f0;
-  --accent-soft: #f0f0f0;
+  --surface-lit: #f2f2f2;
+  --rule: #c4c4c4;
+  --accent-soft: #f2f2f2;
   --accent-text: #bd3336;
   --bar: var(--accent);
-  --marker: var(--ink);
-  --marker-edge: var(--ink);
-  --on-marker: var(--ground);
+  --marker-edge: var(--ground);
 
   --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --weight-strong: 600;
-  --weight-title: 500;
-  --track-title: -0.03em;
-  --leading-title: 1.02;
-  --text-s: 12px;
-  --text-m: 15px;
-  --text-l: 24px;
-  --text-xl: 80px;
+  --weight-title: 600;
+  --track-title: -0.012em;
+  --leading-title: 1.25;
+  --text-s: 11px;
+  --text-m: 13px;
+  --text-l: 17px;
+  --text-xl: 34px;
+  --line: 1.4;
 
-  --space-m: 16px;
+  --space-m: 20px;
   --space-l: 32px;
-  --space-xl: 72px;
+  --space-xl: 64px;
 
   --radius: 0px;
   --radius-chip: 0px;
   --chip-ground: transparent;
   --chip-edge: transparent;
   --chip-pad: 0px;
-  --card-edges: 2px 0 0;
-  --card-pad: 12px 0 20px;
-  --card-rule: var(--ink);
-  --rule-section: 2px;
+  --card-edges: 1px 0 0;
+  --card-pad: 8px 0;
+  --card-flow: row;
+  --card-tile: 100%;
+  --card-gap: 0px;
+  --rule-row: 1px;
+  --row-gap: 0px;
+  --row-pad: 6px;
+  --action-pad: 0px;
+  --rule-section: 1px;
   --rule-section-colour: var(--ink);
+  --icon-stroke: 1.5;
 
-  --bar-height: 60px;
-  --reading: 1120px;
+  --bar-height: 56px;
+  --reading: 1080px;
   --page-margin: 0;
-  --section-columns: 240px minmax(0, 1fr);
-  --tile: 200px;
-  --timeline-row: 34px;
-  --timeline-marker: 24px;
+  --section-columns: 260px minmax(0, 1fr);
+  --section-number: counter(section);
+  --section-space: 48px;
+  --label: 160px;
+  --timeline-marker-radius: 0px;
   --timeline-line: 1px;
-  --timeline-bars: 640px;
+  --timeline-bars: 560px;
+  --timeline-bar-gap: 2px;
 }
 [data-look='modernist'][data-mantine-color-scheme='dark'] {
-  --ground: #0a0a0a;
-  --ink: #f7f7f7;
-  --surface: #0a0a0a;
-  --surface-lit: #1f1f1f;
-  --accent-soft: #1f1f1f;
+  --ground: #111111;
+  --ink: #f4f4f4;
+  --rule: #4a4a4a;
+  --surface: #111111;
+  --surface-lit: #242424;
+  --accent-soft: #242424;
   --accent-text: #f2706d;
 }
 
-/* Titles as big as these don't fit a phone, nor does a column for headings. */
+/* Poster's titles don't fit a phone, nor does a column for headings. */
 @media (max-width: 800px) {
-  [data-look='poster'],
-  [data-look='modernist'] {
+  [data-look='poster'] {
     --text-xl: 44px;
   }
   [data-look='modernist'] {
+    --label: 104px;
     --section-columns: minmax(0, 1fr);
   }
 }

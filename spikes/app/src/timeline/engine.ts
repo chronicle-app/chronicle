@@ -361,7 +361,7 @@ export class TimelineEngine {
     let most = 1;
     for (const n of bins.values()) most = Math.max(most, n);
     const room = Math.min(k.bars, width - k.dates - k.gap * 2);
-    const tall = Math.max(1, size / this.msPerPx - 1);
+    const tall = Math.max(1, size / this.msPerPx - k.barGap);
     g.fillStyle = k.bar;
     for (let bin = Math.floor(this.timeAt(height) / size); bin <= this.timeAt(0) / size; bin++) {
       const n = bins.get(bin);

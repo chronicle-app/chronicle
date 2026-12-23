@@ -128,6 +128,7 @@ export function readTokens(from: Element) {
     bars: size('timeline-bars'),
     markerRadius: size('timeline-marker-radius'),
     line: size('timeline-line'),
+    barGap: size('timeline-bar-gap'),
     barRadius: size('timeline-bar-radius'),
     icon: size('icon-s'),
     stroke: size('icon-stroke'),

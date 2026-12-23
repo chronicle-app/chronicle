@@ -135,7 +135,15 @@
   --card-edges: var(--hairline);
   --card-pad: var(--space-m);
   --card-rule: var(--rule);
+  --card-flow: column;
+  --card-tile: var(--tile);
+  --card-gap: var(--space-m);
   --shadow: none;
+  /* Rules between the rows of a table: facts, and actions */
+  --rule-row: 0px;
+  --row-gap: var(--space-s);
+  --row-pad: 0px;
+  --action-pad: var(--space-s);
   --rule-section: var(--hairline);
   --rule-section-colour: var(--rule);
   --focus: 2px;
@@ -152,6 +160,8 @@
   --reading: 760px;
   --page-margin: 0 auto;
   --section-columns: minmax(0, 1fr);
+  --section-number: none;
+  --section-space: 0px;
   --label: 120px;
   --clock: 52px;
   --tile: 230px;
@@ -165,6 +175,7 @@
   --timeline-marker-radius: 999px;
   --timeline-line: 2px;
   --timeline-bar-radius: 0px;
+  --timeline-bar-gap: 1px;
 }
 
 [data-mantine-color-scheme='dark'] {
