@@ -93,6 +93,8 @@ test('answers only this machine, and only to read', async () => {
   // Another website, and another name that points at this machine.
   assert.equal(await status({ host: 'localhost', origin: 'https://example.com' }), 403);
   assert.equal(await status({ host: 'example.com' }), 403);
+  assert.equal(await status({ host: 'web.chronicle.localhost:7777' }), 200);
+  assert.equal(await status({ host: 'localhost.example.com' }), 403);
   assert.equal(await status({ host: 'localhost' }, 'POST'), 405);
 });
 

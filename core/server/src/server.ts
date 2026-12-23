@@ -2,8 +2,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { basename } from 'node:path';
 import { createApi, NotFound } from './api.js';
 
-/** Only this machine may ask, and only a page from this same address. */
-const LOCAL = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+/**
+ * Only this machine may ask, and only a page from this same address. Any name under
+ * `localhost` is this machine too, as when a local proxy gives each app its own.
+ */
+const LOCAL = /^(([\da-z-]+\.)*localhost|127\.0\.0\.1)(:\d+)?$/;
 const allowed = ({ headers: { host = '', origin } }: IncomingMessage) =>
   LOCAL.test(host) && (!origin || origin === `http://${host}`);
 
