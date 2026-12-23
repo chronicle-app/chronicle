@@ -1,6 +1,6 @@
 {
   "name": "@chronicle.app/ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Chronicle's themes, icons, words and components, for React",
   "type": "module",
@@ -42,9 +42,9 @@
     "node": ">=22.16.0"
   },
   "dependencies": {
-    "@chronicle.app/client": "0.5.0",
-    "@chronicle.app/design": "0.5.0",
-    "@chronicle.app/schema": "0.5.0",
+    "@chronicle.app/client": "0.6.0",
+    "@chronicle.app/design": "0.6.0",
+    "@chronicle.app/schema": "0.6.0",
     "@tabler/icons-react": "^3.61.0"
   },
   "peerDependencies": {
@@ -52,7 +52,7 @@
     "react": "^19.3.1"
   },
   "devDependencies": {
-    "@chronicle.app/tsconfig": "0.5.0",
+    "@chronicle.app/tsconfig": "0.6.0",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@types/react": "^19.3.4",

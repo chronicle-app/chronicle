@@ -1,6 +1,6 @@
 {
   "name": "@chronicle.app/web",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "The Chronicle web app: your archive as a timeline, and everything in it",
   "type": "module",
@@ -22,11 +22,11 @@
     "node": ">=22.16.0"
   },
   "dependencies": {
-    "@chronicle.app/client": "0.5.0",
-    "@chronicle.app/design": "0.5.0",
-    "@chronicle.app/server": "0.5.0",
-    "@chronicle.app/timeline": "0.5.0",
-    "@chronicle.app/ui": "0.5.0",
+    "@chronicle.app/client": "0.6.0",
+    "@chronicle.app/design": "0.6.0",
+    "@chronicle.app/server": "0.6.0",
+    "@chronicle.app/timeline": "0.6.0",
+    "@chronicle.app/ui": "0.6.0",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@tanstack/react-query": "^5.108.9",
@@ -35,7 +35,7 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
-    "@chronicle.app/tsconfig": "0.5.0",
+    "@chronicle.app/tsconfig": "0.6.0",
     "@types/node": "^22.10.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
