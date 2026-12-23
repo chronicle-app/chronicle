@@ -74,7 +74,7 @@ a {
   gap: var(--space-l);
   max-width: var(--reading);
   padding: var(--space-l) var(--space-m) var(--space-xl);
-  margin: 0 auto;
+  margin: var(--page-margin);
 }
 .stack {
   display: flex;
@@ -308,8 +308,8 @@ a.action:hover,
 /* ---- The kitchen sink ---- */
 
 .section {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: var(--section-columns);
   gap: var(--space-m);
   padding-top: var(--space-m);
   border-top: var(--rule-section) solid var(--rule-section-colour);
@@ -367,6 +367,10 @@ a.action:hover,
   padding: var(--space-s) 0;
   background: var(--ground);
   border-bottom: var(--hairline) solid var(--rule);
+}
+.switcher > :first-child {
+  max-width: 100%;
+  overflow-x: auto;
 }
 .preview {
   height: var(--preview);

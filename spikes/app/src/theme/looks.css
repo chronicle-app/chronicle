@@ -209,3 +209,73 @@
   --rule: #4c2f3d;
   --shadow: 0 6px 22px rgb(0 0 0 / 28%);
 }
+
+/* ---- Modernist: Avenir on white. A grid set to the left, headings in a column of
+   their own, black rules, solid discs, and red only where something is measured. ---- */
+
+[data-look='modernist'] {
+  --ground: #ffffff;
+  --ink: #0a0a0a;
+  --surface: #ffffff;
+  --surface-lit: #f0f0f0;
+  --accent-soft: #f0f0f0;
+  --accent-text: #bd3336;
+  --bar: var(--accent);
+  --marker: var(--ink);
+  --marker-edge: var(--ink);
+  --on-marker: var(--ground);
+
+  --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --weight-strong: 600;
+  --weight-title: 500;
+  --track-title: -0.03em;
+  --leading-title: 1.02;
+  --text-s: 12px;
+  --text-m: 15px;
+  --text-l: 24px;
+  --text-xl: 80px;
+
+  --space-m: 16px;
+  --space-l: 32px;
+  --space-xl: 72px;
+
+  --radius: 0px;
+  --radius-chip: 0px;
+  --chip-ground: transparent;
+  --chip-edge: transparent;
+  --chip-pad: 0px;
+  --card-edges: 2px 0 0;
+  --card-pad: 12px 0 20px;
+  --card-rule: var(--ink);
+  --rule-section: 2px;
+  --rule-section-colour: var(--ink);
+
+  --bar-height: 60px;
+  --reading: 1120px;
+  --page-margin: 0;
+  --section-columns: 240px minmax(0, 1fr);
+  --tile: 200px;
+  --timeline-row: 34px;
+  --timeline-marker: 24px;
+  --timeline-line: 1px;
+  --timeline-bars: 640px;
+}
+[data-look='modernist'][data-mantine-color-scheme='dark'] {
+  --ground: #0a0a0a;
+  --ink: #f7f7f7;
+  --surface: #0a0a0a;
+  --surface-lit: #1f1f1f;
+  --accent-soft: #1f1f1f;
+  --accent-text: #f2706d;
+}
+
+/* Titles as big as these don't fit a phone, nor does a column for headings. */
+@media (max-width: 800px) {
+  [data-look='poster'],
+  [data-look='modernist'] {
+    --text-xl: 44px;
+  }
+  [data-look='modernist'] {
+    --section-columns: minmax(0, 1fr);
+  }
+}

@@ -161,7 +161,7 @@ function Section({
         {note && <p className="note">{note}</p>}
         {q && <code className="code">{q}</code>}
       </div>
-      {children}
+      <div className="stack">{children}</div>
     </section>
   );
 }

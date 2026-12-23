@@ -52,9 +52,9 @@ The page and the canvas draw from the same paths.
 for each component. A `style` attribute, one of Mantine's style props, or a colour or
 size anywhere else fails the check.
 
-**Themes** are in `looks.css`: Paper, Almanac, Console, Poster and Bloom, each light and
+**Themes** are in `looks.css`: Paper, Almanac, Console, Poster, Bloom and Modernist, each light and
 dark. A theme only sets tokens, so it reaches every component and the canvas. To add one,
-write its block there and its name in `looks.ts`. In the kitchen sink, `1` to `5` change
+write its block there and its name in `looks.ts`. In the kitchen sink, `1` to `6` change
 the theme and `D` flips light and dark.
 
 ## What it leaves out

@@ -55,6 +55,21 @@
   inherits: true;
   initial-value: red;
 }
+@property --marker {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --on-marker {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --marker-edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
 @property --accent-soft {
   syntax: '<color>';
   inherits: true;
@@ -98,6 +113,11 @@
   --track-title: 0em;
   --leading-title: 1.2;
 
+  /* What a thing's icon sits on, in the timeline */
+  --marker: var(--ground);
+  --marker-edge: var(--bar);
+  --on-marker: var(--ink);
+
   /* Space */
   --space-xs: 4px;
   --space-s: 8px;
@@ -130,6 +150,8 @@
   --bar-height: 52px;
   --panel: 380px;
   --reading: 760px;
+  --page-margin: 0 auto;
+  --section-columns: minmax(0, 1fr);
   --label: 120px;
   --clock: 52px;
   --tile: 230px;

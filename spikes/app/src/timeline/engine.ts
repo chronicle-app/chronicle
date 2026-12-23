@@ -428,15 +428,15 @@ export class TimelineEngine {
         );
         g.fill();
       }
-      g.fillStyle = chosen ? k.accent : k.ground;
-      g.strokeStyle = chosen ? k.accent : k.bar;
+      g.fillStyle = chosen ? k.accent : k.markerFill;
+      g.strokeStyle = chosen ? k.accent : k.markerEdge;
       g.lineWidth = 1;
       g.beginPath();
       const round = Math.min(k.markerRadius, k.marker / 2);
       g.roundRect(k.dates - k.marker / 2, y - k.marker / 2, k.marker, k.marker, round);
       g.fill();
       g.stroke();
-      this.icon(item.action.type, k.dates, y, chosen ? k.onAccent : k.ink);
+      this.icon(item.action.type, k.dates, y, chosen ? k.onAccent : k.onMarker);
 
       g.textAlign = 'left';
       g.font = k.fontSmall;
