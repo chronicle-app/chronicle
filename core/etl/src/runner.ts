@@ -59,6 +59,9 @@ export interface RunnerConfig {
   delay?: number;
 }
 
+/** How long a run goes without giving timers and signals a turn. */
+const TURN_MS = 50;
+
 export class Runner {
   public numRecords: null | number = null;
   /** Whether `limit` left records unread: known once extraction ends, with `peek` set. */
@@ -217,8 +220,15 @@ export class Runner {
     let kept = 0;
 
     const capped = limit !== null && limit > 0;
+    let turn = performance.now();
     for await (const record of this.extractor.performExtract()) {
       if (this.config.delay) await new Promise(resolve => setTimeout(resolve, this.config.delay));
+      // A database is read and loaded without ever waiting, which would leave
+      // the host's progress undrawn and its Ctrl-C unheard until the end.
+      if (performance.now() - turn > TURN_MS) {
+        await new Promise(resolve => setImmediate(resolve));
+        turn = performance.now();
+      }
       if (wanted && !wanted.includes(record.extraction.recordType ?? '')) continue;
       if (capped && kept >= limit) {
         // Only a peek gets here: one record past the limit, read and dropped.

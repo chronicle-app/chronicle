@@ -69,7 +69,14 @@ export default class Import extends SourceDispatchCommand<typeof Import> {
   protected override async runSelected(): Promise<any> {
     const { runExtraction } = await import('../utils/runExtraction.js');
     const { resolveDbPath } = await import('../persistence/store.js');
-    const flags = { ...this.flags, loader: 'store', output: resolveDbPath(this.flags.db) };
+    // Records are stored as they're read. Holding them all first, as extract
+    // does without --stream, takes more memory than a large source leaves.
+    const flags = {
+      ...this.flags,
+      loader: 'store',
+      output: resolveDbPath(this.flags.db),
+      stream: true,
+    };
     return runExtraction(this.selectedExtractor, flags, this.flagSources);
   }
 

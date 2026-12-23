@@ -1,5 +1,6 @@
 import { sql } from '../db/sql.js';
 import type { Tx } from '../db/driver.js';
+import type { Sql } from '../db/sql.js';
 import { getPredicateAnnotation } from '../annotations/ontology.js';
 import { GRADE_ORIGIN, isOccurrenceType } from '../annotations/actionTypes.js';
 import type { DirtyChain, FoldContext } from './context.js';
@@ -26,8 +27,8 @@ interface JournalRow {
   actionEarliest: number | null;
   valueKey: string;
   objectEntityId: number | null;
-  /** the carrying Assertion's claim CID — the key confirms extend recency through */
-  claimCid: string;
+  /** latest confirm of the carrying Assertion's claim; NULL for none (see `journal`) */
+  confirmedAt: number | null;
 }
 
 interface ValueCols {
@@ -134,19 +135,25 @@ function subjectEntityId(tx: Tx, sourcedEntityId: number): number {
   return row.entityId;
 }
 
-/**
- * Load a chain's observation rows with their content keys (the deterministic
- * tiebreaks) and the referenced entity cache for entity-ranged values.
- */
-function loadJournal(
-  tx: Tx,
-  subjectId: number,
-  predicate: string,
-  afterValidAt?: number
-): JournalRow[] {
-  const placementFilter =
-    afterValidAt === undefined ? sql`` : sql`AND o.valid_at > ${afterValidAt}`;
+/** The latest confirm of assertion `a`'s claim, when `a` is an assert. */
+const confirmedAtSql = (a: Sql): Sql => sql`(
+  SELECT MAX(c.asserted_at) FROM assertions c
+  WHERE ${a}.kind = 'assert' AND c.claim_cid = ${a}.claim_cid AND c.kind = 'confirm'
+)`;
 
+/**
+ * A chain's observation rows with their content keys (the deterministic
+ * tiebreaks) and the referenced entity cache for entity-ranged values. A
+ * chain can have millions of rows, so say which: `rest` narrows them.
+ *
+ * Each row carries the latest confirm of its claim. Decision B (the origin
+ * re-import rule): only confirms of a `kind='assert'` assertion count — a
+ * confirm is testimony that the WORLD still looks this way, and the store
+ * re-quoting itself (a `restated` claim) is not. Decision A: a confirm only
+ * advances a run's `observed_at`; `valid_at` and `action_id` stay pinned to
+ * the confirmed observation row (see {@link computeRuns}).
+ */
+function journal(tx: Tx, subjectId: number, predicate: string, rest: Sql): JournalRow[] {
   return tx.all<JournalRow>(sql`
     SELECT
       o.valid_at         AS validAt,
@@ -161,42 +168,53 @@ function loadJournal(
       a.time_earliest     AS actionEarliest,
       COALESCE(v.key, vse.key, lv.key, ' absence') AS valueKey,
       vse.entity_id       AS objectEntityId,
-      ja.claim_cid        AS claimCid
+      ${confirmedAtSql(sql`ja`)} AS confirmedAt
     FROM observations o
     JOIN actions a ON a.id = o.action_id
     JOIN assertions ja ON ja.id = o.assertion_id
     LEFT JOIN vals v ON v.id = o.value_id
     LEFT JOIN sourced_entities vse ON vse.id = o.value_sourced_id
     LEFT JOIN location_values lv ON lv.id = o.value_location_id
-    WHERE o.subject_id = ${subjectId} AND o.predicate = ${predicate} ${placementFilter}
+    WHERE o.subject_id = ${subjectId} AND o.predicate = ${predicate} ${rest}
   `);
 }
 
-/**
- * Latest confirmation time per claim in this chain, keyed by claim CID.
- *
- * Decision B (the origin re-import rule): only confirms whose claim resolves to a
- * `kind='assert'` assertion count — a confirm is testimony that the WORLD still
- * looks this way, and the store re-quoting itself (a `restated` claim) is not.
- * The `a.kind='assert'` filter keeps a observation row's claim in the map only when
- * that claim is an assert; a confirm of a restated claim never matches any
- * assert row and so is inert for recency (recorded in the log, but it never
- * advances `last_confirmed`). Rides the `(claim_cid, kind)` index.
- *
- * Decision A: the fold uses this only to advance `observed_at`; `valid_at` and
- * `action_id` stay pinned to the confirmed observation row (see the final pass in
- * {@link computeRuns}).
- */
-function loadConfirmTimes(tx: Tx, subjectId: number, predicate: string): Map<string, number> {
-  const rows = tx.all<{ claimCid: string; t: number }>(sql`
-    SELECT a.claim_cid AS claimCid, MAX(c.asserted_at) AS t
-    FROM observations o
-    JOIN assertions a ON a.id = o.assertion_id AND a.kind = 'assert'
-    JOIN assertions c ON c.claim_cid = a.claim_cid AND c.kind = 'confirm'
-    WHERE o.subject_id = ${subjectId} AND o.predicate = ${predicate}
-    GROUP BY a.claim_cid
-  `);
-  return new Map(rows.map(r => [r.claimCid, r.t]));
+/** Rows read at a time when a whole chain is walked, so none is ever held whole. */
+const JOURNAL_PAGE = 2000;
+
+/** Rows in placement order, split where the placement changes. */
+function byPlacement(rows: JournalRow[]): JournalRow[][] {
+  const groups: JournalRow[][] = [];
+  for (const row of rows) {
+    const group = groups.at(-1);
+    if (group && group[0].validAt === row.validAt) group.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
+/** A whole chain, one placement's rows at a time, read in pages. */
+function* placements(tx: Tx, subjectId: number, predicate: string): Generator<JournalRow[]> {
+  let after = sql``;
+  for (;;) {
+    const rows = journal(
+      tx,
+      subjectId,
+      predicate,
+      sql`${after} ORDER BY o.valid_at LIMIT ${JOURNAL_PAGE}`
+    );
+    const groups = byPlacement(rows);
+    if (rows.length === JOURNAL_PAGE) {
+      // The page may have cut its last placement short: read that one whole.
+      const { validAt } = groups.pop()![0];
+      yield* groups;
+      yield journal(tx, subjectId, predicate, sql`AND o.valid_at = ${validAt}`);
+      after = sql`AND o.valid_at > ${validAt}`;
+    } else {
+      yield* groups;
+      return;
+    }
+  }
 }
 
 /**
@@ -215,40 +233,6 @@ function sortRows(rows: JournalRow[]): JournalRow[] {
   );
 }
 
-/** Value idents confirmed at each placement (for confirmation-beats-marker ties). */
-function confirmationsByPlacement(rows: JournalRow[]): Map<number, Set<string>> {
-  const map = new Map<number, Set<string>>();
-  for (const r of rows) {
-    if (isMarker(r)) continue;
-    let set = map.get(r.validAt);
-    if (!set) {
-      set = new Set();
-      map.set(r.validAt, set);
-    }
-    set.add(valueIdent(r));
-  }
-  return map;
-}
-
-/**
- * The current occurrence lower bound (`time_earliest`) of each OCCURRENCE Action
- * referenced by these observation rows — the converged register a run's boundary
- * derives through. Only occurrence Actions with a known bound are
- * included, so a key's presence means "sharpen the boundary anchored here";
- * absence leaves the frozen `valid_at` snapshot in place. The journal query
- * reads each row's action, register included, in the same transaction, so
- * the rows carry it and no second lookup is needed.
- */
-function loadOccurrenceRanges(rows: JournalRow[]): Map<number, number> {
-  const out = new Map<number, number>();
-  for (const r of rows) {
-    if (r.actionEarliest !== null && isOccurrenceType(r.actionType)) {
-      out.set(r.actionId, r.actionEarliest);
-    }
-  }
-  return out;
-}
-
 /** The occurrence lower bound of one Action — the fast path's boundary source. */
 function registerLower(tx: Tx, actionId: number): number | null {
   return (
@@ -258,29 +242,47 @@ function registerLower(tx: Tx, actionId: number): number | null {
   );
 }
 
-function computeRuns(
-  rows: JournalRow[],
-  cardinality: 'one' | 'many',
-  confirmTimes: Map<string, number>,
-  ranges: Map<number, number>
-): Run[] {
-  const sorted = sortRows(rows);
-  if (sorted.length === 0) return [];
-  const confirmed = confirmationsByPlacement(sorted);
+/**
+ * A chain's runs, from its rows one placement at a time. A single-valued
+ * chain has one timeline, where a competing value or a marker closes the open
+ * run. A many-valued one has an independent timeline per value, each sharing
+ * every marker. A marker spares a run whose value is confirmed at the marker's
+ * own placement (the snapshot still shows it).
+ */
+function computeRuns(groups: Iterable<JournalRow[]>, cardinality: 'one' | 'many'): Run[] {
+  const runs: Run[] = [];
+  const open = new Map<string, Run>();
+  /** How many runs each timeline has had. */
+  const counts = new Map<string, number>();
+  let firstMarker: number | null = null;
 
-  let runs: Run[];
-  if (cardinality === 'many') {
-    const idents = [...new Set(sorted.filter(r => !isMarker(r)).map(r => valueIdent(r)))];
-    runs = [];
-    for (const ident of idents) {
-      // Walk this value's confirmations merged with every marker, in global
-      // order; a marker closes the open run unless the value is confirmed at
-      // the marker's own placement (snapshot still shows it).
-      const timeline = sorted.filter(r => valueIdent(r) === ident || isMarker(r));
-      runs.push(...walkTimeline(timeline, ident, confirmed, confirmTimes));
+  const close = (ident: string, row: JournalRow): void => {
+    closeRun(open.get(ident)!, row);
+    open.delete(ident);
+  };
+
+  for (const group of groups) {
+    const confirmed = new Set(group.filter(r => !isMarker(r)).map(r => valueIdent(r)));
+    for (const row of sortRows(group)) {
+      if (isMarker(row)) {
+        firstMarker ??= row.validAt;
+        for (const ident of open.keys()) if (!confirmed.has(ident)) close(ident, row);
+        continue;
+      }
+      const ident = valueIdent(row);
+      const current = open.get(ident);
+      if (current) {
+        extendRun(current, row);
+        continue;
+      }
+      if (cardinality === 'one') for (const other of open.keys()) close(other, row);
+      const timeline = cardinality === 'one' ? '' : ident;
+      const prior = counts.get(timeline) ?? 0;
+      counts.set(timeline, prior + 1);
+      const run = openRun(row, startKnown(row, prior, firstMarker));
+      open.set(ident, run);
+      runs.push(run);
     }
-  } else {
-    runs = walkSingleValued(sorted, confirmed, confirmTimes);
   }
 
   // Confirmation extension (decision A): a confirm advances only recency. Each
@@ -290,95 +292,18 @@ function computeRuns(
     if (run.confirmedObservedAt > run.last.observedAt)
       run.last.observedAt = run.confirmedObservedAt;
   }
-
-  // Boundary placement derives through the anchor: a run opened by an
-  // occurrence Action reads its opening from that Action's CURRENT register
-  // (time_earliest), and a run closed by one reads its close from the closer's
-  // register — not the frozen valid_at snapshot the row carried at its own shred.
-  // Only a known boundary is sharpened; an unknown start (NULL) stays unknown.
-  for (const run of runs) {
-    if (run.periodFrom !== null && run.originatorActionId !== null) {
-      const lower = ranges.get(run.originatorActionId);
-      if (lower !== undefined) run.periodFrom = lower;
-    }
-    if (run.periodTo !== null && run.closing !== null) {
-      const lower = ranges.get(run.closing.actionId);
-      if (lower !== undefined) run.periodTo = lower;
-    }
-  }
   return runs;
 }
 
-/** Cardinality-one scan: a competing value or marker closes the open run. */
-function walkSingleValued(
-  sorted: JournalRow[],
-  confirmed: Map<number, Set<string>>,
-  confirmTimes: Map<string, number>
-): Run[] {
-  const runs: Run[] = [];
-  let current: Run | null = null;
-  let firstMarker: number | null = null; // earliest absence marker before the first run
-  for (const row of sorted) {
-    if (isMarker(row)) {
-      if (current) {
-        if (!confirmed.get(row.validAt)?.has(valueIdent(current))) {
-          closeRun(current, row);
-          runs.push(current);
-          current = null;
-        }
-      } else if (runs.length === 0 && firstMarker === null) {
-        firstMarker = row.validAt;
-      }
-      continue;
-    }
-    if (current && valueIdent(current) === valueIdent(row)) {
-      extendRun(current, row, confirmTimes);
-      continue;
-    }
-    if (current) {
-      closeRun(current, row);
-      runs.push(current);
-    }
-    current = openRun(row, startKnown(row, runs.length, firstMarker), confirmTimes);
-  }
-  if (current) runs.push(current);
-  return runs;
-}
+/**
+ * Where a boundary at `row` falls: an occurrence contributes its Action's
+ * CURRENT register (`time_earliest`), not the frozen `valid_at` snapshot the
+ * row carried at its own shred.
+ */
+const boundary = (row: JournalRow): number =>
+  isOccurrenceType(row.actionType) ? (row.actionEarliest ?? row.validAt) : row.validAt;
 
-/** One value's independent timeline (cardinality-many). */
-function walkTimeline(
-  timeline: JournalRow[],
-  ident: string,
-  confirmed: Map<number, Set<string>>,
-  confirmTimes: Map<string, number>
-): Run[] {
-  const runs: Run[] = [];
-  let current: Run | null = null;
-  let firstMarker: number | null = null; // earliest absence marker before the first run
-  for (const row of timeline) {
-    if (isMarker(row)) {
-      if (current) {
-        if (!confirmed.get(row.validAt)?.has(ident)) {
-          closeRun(current, row);
-          runs.push(current);
-          current = null;
-        }
-      } else if (runs.length === 0 && firstMarker === null) {
-        firstMarker = row.validAt;
-      }
-      continue;
-    }
-    if (current) {
-      extendRun(current, row, confirmTimes);
-    } else {
-      current = openRun(row, startKnown(row, runs.length, firstMarker), confirmTimes);
-    }
-  }
-  if (current) runs.push(current);
-  return runs;
-}
-
-function openRun(row: JournalRow, knownStart: boolean, confirmTimes: Map<string, number>): Run {
+function openRun(row: JournalRow, knownStart: boolean): Run {
   return {
     valueId: row.valueId,
     valueSourcedId: row.valueSourcedId,
@@ -389,28 +314,25 @@ function openRun(row: JournalRow, knownStart: boolean, confirmTimes: Map<string,
     closing: null,
     // cached_period_from is the run's start by convention; NULL = unknown (the first
     // sighting on the anchor is then the error bar). See startKnown().
-    periodFrom: knownStart ? row.validAt : null,
+    periodFrom: knownStart ? boundary(row) : null,
     periodTo: null,
     // A run opened by an agentless lifecycle occurrence (a birthPlace routed off
     // a BirthAction) records it as its originator — the explicit graph-view link.
     originatorActionId: isOccurrenceType(row.actionType) ? row.actionId : null,
     grade: row.grade,
-    confirmedObservedAt: confirmTimes.get(row.claimCid) ?? 0,
+    confirmedObservedAt: row.confirmedAt ?? 0,
   };
 }
 
-function extendRun(run: Run, row: JournalRow, confirmTimes: Map<string, number>): void {
+function extendRun(run: Run, row: JournalRow): void {
   run.last = anchor(row);
   run.grade = Math.max(run.grade, row.grade);
-  const confirmed = confirmTimes.get(row.claimCid);
-  if (confirmed !== undefined && confirmed > run.confirmedObservedAt) {
-    run.confirmedObservedAt = confirmed;
-  }
+  run.confirmedObservedAt = Math.max(run.confirmedObservedAt, row.confirmedAt ?? 0);
 }
 
 function closeRun(run: Run, row: JournalRow): void {
   run.closing = anchor(row);
-  run.periodTo = row.validAt;
+  run.periodTo = boundary(row);
 }
 
 // ---------------------------------------------------------------------------
@@ -440,18 +362,13 @@ interface ExistingRow {
   grade: number;
 }
 
-/**
- * Reconcile a chain's desired runs against its existing rows by positional
- * matching: (value identity, ordinal among same-value runs in placement
- * order). Survives boundary shifts and A→B→A; row ids are best-effort stable,
- * never contractual. UPDATE on match, INSERT new, DELETE vanished.
- */
-export function diffRuns(tx: Tx, scope: ChainScope, entityId: number, desired: Run[]): void {
+/** A chain's run rows, in placement order. */
+function loadRuns(tx: Tx, scope: ChainScope): ExistingRow[] {
   const agentFilter =
     scope.agentSourcedId === null
       ? sql`agent_sourced_id IS NULL`
       : sql`agent_sourced_id = ${scope.agentSourcedId}`;
-  const existing = tx.all<ExistingRow>(sql`
+  return tx.all<ExistingRow>(sql`
     SELECT id, cached_entity_id AS entityId, value_id AS valueId,
            value_sourced_id AS valueSourcedId, value_location_id AS valueLocationId,
            cached_agent_entity_id AS agentEntityId, cached_object_entity_id AS objectEntityId,
@@ -471,6 +388,16 @@ export function diffRuns(tx: Tx, scope: ChainScope, entityId: number, desired: R
       AND predicate = ${scope.predicate} AND ${agentFilter}
     ORDER BY first_observed_valid_at, first_observed_observed_at, id
   `);
+}
+
+/**
+ * Reconcile a chain's desired runs against its existing rows by positional
+ * matching: (value identity, ordinal among same-value runs in placement
+ * order). Survives boundary shifts and A→B→A; row ids are best-effort stable,
+ * never contractual. UPDATE on match, INSERT new, DELETE vanished.
+ */
+export function diffRuns(tx: Tx, scope: ChainScope, entityId: number, desired: Run[]): void {
+  const existing = loadRuns(tx, scope);
 
   // Positional keys: ordinal among same-value runs in placement order.
   const existingByKey = new Map<string, ExistingRow>();
@@ -496,45 +423,10 @@ export function diffRuns(tx: Tx, scope: ChainScope, entityId: number, desired: R
     if (match) {
       matchedIds.add(match.id);
       if (!runEqualsRow(run, match, entityId, scope.agentEntityId)) {
-        tx.run(sql`
-          UPDATE properties SET
-            cached_entity_id = ${entityId},
-            cached_agent_entity_id = ${scope.agentEntityId},
-            cached_object_entity_id = ${run.objectEntityId},
-            first_observed_valid_at = ${run.first.validAt},
-            first_observed_observed_at = ${run.first.observedAt},
-            first_observed_action_id = ${run.first.actionId},
-            last_confirmed_valid_at = ${run.last.validAt},
-            last_confirmed_observed_at = ${run.last.observedAt},
-            last_confirmed_action_id = ${run.last.actionId},
-            closing_valid_at = ${run.closing?.validAt ?? null},
-            closing_observed_at = ${run.closing?.observedAt ?? null},
-            closing_action_id = ${run.closing?.actionId ?? null},
-            cached_period_from = ${run.periodFrom},
-            cached_period_to = ${run.periodTo},
-            originator_action_id = ${run.originatorActionId},
-            grade = ${run.grade}
-          WHERE id = ${match.id}
-        `);
+        updateRun(tx, scope, entityId, match.id, run);
       }
     } else {
-      tx.run(sql`
-        INSERT INTO properties (
-          sourced_entity_id, cached_entity_id, predicate, value_id, value_sourced_id, value_location_id,
-          agent_sourced_id, cached_agent_entity_id, cached_object_entity_id,
-          first_observed_valid_at, first_observed_observed_at, first_observed_action_id,
-          last_confirmed_valid_at, last_confirmed_observed_at, last_confirmed_action_id,
-          closing_valid_at, closing_observed_at, closing_action_id,
-          cached_period_from, cached_period_to, originator_action_id, grade
-        ) VALUES (
-          ${scope.sourcedEntityId}, ${entityId}, ${scope.predicate}, ${run.valueId}, ${run.valueSourcedId}, ${run.valueLocationId},
-          ${scope.agentSourcedId}, ${scope.agentEntityId}, ${run.objectEntityId},
-          ${run.first.validAt}, ${run.first.observedAt}, ${run.first.actionId},
-          ${run.last.validAt}, ${run.last.observedAt}, ${run.last.actionId},
-          ${run.closing?.validAt ?? null}, ${run.closing?.observedAt ?? null}, ${run.closing?.actionId ?? null},
-          ${run.periodFrom}, ${run.periodTo}, ${run.originatorActionId}, ${run.grade}
-        )
-      `);
+      insertRun(tx, scope, entityId, run);
     }
   }
 
@@ -543,6 +435,49 @@ export function diffRuns(tx: Tx, scope: ChainScope, entityId: number, desired: R
       tx.run(sql`DELETE FROM properties WHERE id = ${row.id}`);
     }
   }
+}
+
+function updateRun(tx: Tx, scope: ChainScope, entityId: number, id: number, run: Run): void {
+  tx.run(sql`
+    UPDATE properties SET
+      cached_entity_id = ${entityId},
+      cached_agent_entity_id = ${scope.agentEntityId},
+      cached_object_entity_id = ${run.objectEntityId},
+      first_observed_valid_at = ${run.first.validAt},
+      first_observed_observed_at = ${run.first.observedAt},
+      first_observed_action_id = ${run.first.actionId},
+      last_confirmed_valid_at = ${run.last.validAt},
+      last_confirmed_observed_at = ${run.last.observedAt},
+      last_confirmed_action_id = ${run.last.actionId},
+      closing_valid_at = ${run.closing?.validAt ?? null},
+      closing_observed_at = ${run.closing?.observedAt ?? null},
+      closing_action_id = ${run.closing?.actionId ?? null},
+      cached_period_from = ${run.periodFrom},
+      cached_period_to = ${run.periodTo},
+      originator_action_id = ${run.originatorActionId},
+      grade = ${run.grade}
+    WHERE id = ${id}
+  `);
+}
+
+function insertRun(tx: Tx, scope: ChainScope, entityId: number, run: Run): void {
+  tx.run(sql`
+    INSERT INTO properties (
+      sourced_entity_id, cached_entity_id, predicate, value_id, value_sourced_id, value_location_id,
+      agent_sourced_id, cached_agent_entity_id, cached_object_entity_id,
+      first_observed_valid_at, first_observed_observed_at, first_observed_action_id,
+      last_confirmed_valid_at, last_confirmed_observed_at, last_confirmed_action_id,
+      closing_valid_at, closing_observed_at, closing_action_id,
+      cached_period_from, cached_period_to, originator_action_id, grade
+    ) VALUES (
+      ${scope.sourcedEntityId}, ${entityId}, ${scope.predicate}, ${run.valueId}, ${run.valueSourcedId}, ${run.valueLocationId},
+      ${scope.agentSourcedId}, ${scope.agentEntityId}, ${run.objectEntityId},
+      ${run.first.validAt}, ${run.first.observedAt}, ${run.first.actionId},
+      ${run.last.validAt}, ${run.last.observedAt}, ${run.last.actionId},
+      ${run.closing?.validAt ?? null}, ${run.closing?.observedAt ?? null}, ${run.closing?.actionId ?? null},
+      ${run.periodFrom}, ${run.periodTo}, ${run.originatorActionId}, ${run.grade}
+    )
+  `);
 }
 
 function runEqualsRow(
@@ -577,78 +512,234 @@ function runEqualsRow(
 
 /** Full rebuild-then-diff for one ordinary chain. */
 export function rebuildChain(tx: Tx, subjectId: number, predicate: string): void {
-  const meta = chainMeta(predicate);
-  const rows = loadJournal(tx, subjectId, predicate);
-  const runs = computeRuns(
-    rows,
-    meta.cardinality,
-    loadConfirmTimes(tx, subjectId, predicate),
-    loadOccurrenceRanges(rows)
-  );
-  const entityId = subjectEntityId(tx, subjectId);
   diffRuns(
     tx,
-    { sourcedEntityId: subjectId, predicate, agentSourcedId: null, agentEntityId: null },
-    entityId,
-    runs
+    chainScope(subjectId, predicate),
+    subjectEntityId(tx, subjectId),
+    computeRuns(placements(tx, subjectId, predicate), chainMeta(predicate).cardinality)
   );
 }
 
+const chainScope = (sourcedEntityId: number, predicate: string): ChainScope => ({
+  sourcedEntityId,
+  predicate,
+  agentSourcedId: null,
+  agentEntityId: null,
+});
+
 /**
- * Maintain one dirty chain: the O(1) in-order fast path when every new row
- * landed strictly after the chain's previous placement maximum, else the full
- * rebuild. Both paths land on identical rows — the interleaving tests assert
- * it.
+ * Maintain one dirty chain by the cheapest path that lands on the rows a full
+ * rebuild would — the interleaving tests assert it:
+ *
+ *   fast  — every new row landed after all the chain had
+ *   local — every new row landed before the chain's first run, or inside a run
+ *           that already says what it says
+ *   full  — anything else: read the whole chain again
+ *
+ * A source read newest first, as most are, is all `local` after its first
+ * batch. Without that each batch would read every row its predecessors left.
  */
 export function recomputeChain(tx: Tx, ctx: FoldContext, chain: DirtyChain): void {
   const meta = chainMeta(chain.predicate);
-  // Confirms extend recency without minting observation rows, so a chain dirtied by
-  // a confirm alone (`newRows` empty) still has work; and a chain with confirms
-  // cannot use the fast path (which only sees new observation rows, not confirm
-  // times). Load them first and let their presence force the full rebuild.
-  const confirmTimes = loadConfirmTimes(tx, chain.subjectId, chain.predicate);
-  const traceChain = (path: 'unchanged' | 'fast' | 'full'): void =>
+  const traceChain = (path: 'unchanged' | 'fast' | 'local' | 'full'): void => {
+    if (!ctx.tracing) return;
     ctx.trace({
       phase: 'chain',
       subject: chain.subjectId,
       predicate: chain.predicate,
       path,
       newRows: chain.newRows.length,
-      confirms: confirmTimes.size,
+      confirms: countConfirmedClaims(tx, chain),
       invalidated: chain.invalidated,
     });
-  // Truly unchanged only when nothing landed AND no anchor register narrowed.
-  if (chain.newRows.length === 0 && confirmTimes.size === 0 && !chain.invalidated) {
+  };
+  // Truly unchanged only when nothing landed, no claim was confirmed, AND no
+  // anchor register narrowed.
+  if (chain.newRows.length === 0 && !chain.confirmed && !chain.invalidated) {
     traceChain('unchanged');
     return;
   }
-  // A register narrowing re-derives boundaries the fast path would never touch,
-  // so an invalidated chain always takes the full path.
-  if (
-    ctx.fastPath &&
-    !chain.outOfOrder &&
-    !chain.invalidated &&
-    chain.preMax !== null &&
-    confirmTimes.size === 0
-  ) {
-    applyInOrder(tx, chain, meta);
-    traceChain('fast');
-    return;
+  // A register narrowing re-derives boundaries the shorter paths would never
+  // touch, and a confirm re-dates a row they never read, so either always takes
+  // the full path. (Earlier confirms are already in the runs' observed axis.)
+  if (ctx.fastPath && !chain.confirmed && !chain.invalidated && chain.preMax !== null) {
+    if (chain.inOrder) {
+      applyInOrder(tx, chain, meta);
+      traceChain('fast');
+      return;
+    }
+    if (applyLocally(tx, chain, meta)) {
+      traceChain('local');
+      return;
+    }
   }
   traceChain('full');
-  const rows = loadJournal(tx, chain.subjectId, chain.predicate);
-  const runs = computeRuns(rows, meta.cardinality, confirmTimes, loadOccurrenceRanges(rows));
-  const entityId = subjectEntityId(tx, chain.subjectId);
-  diffRuns(
-    tx,
-    {
-      sourcedEntityId: chain.subjectId,
-      predicate: chain.predicate,
-      agentSourcedId: null,
-      agentEntityId: null,
-    },
-    entityId,
-    runs
+  rebuildChain(tx, chain.subjectId, chain.predicate);
+}
+
+/** How many of a chain's claims have confirms, for its trace. */
+function countConfirmedClaims(tx: Tx, chain: DirtyChain): number {
+  return tx.get<{ n: number }>(sql`
+    SELECT COUNT(DISTINCT a.claim_cid) AS n
+    FROM observations o
+    JOIN assertions a ON a.id = o.assertion_id
+    WHERE o.subject_id = ${chain.subjectId} AND o.predicate = ${chain.predicate}
+      AND ${confirmedAtSql(sql`a`)} IS NOT NULL
+  `)!.n;
+}
+
+/** A run row as the run it holds, to change and write back. */
+const runOf = (row: ExistingRow): Run => ({
+  valueId: row.valueId,
+  valueSourcedId: row.valueSourcedId,
+  valueLocationId: row.valueLocationId,
+  objectEntityId: row.objectEntityId,
+  first: {
+    validAt: row.firstObservedValidAt,
+    observedAt: row.firstObservedObservedAt,
+    actionId: row.firstObservedActionId,
+  },
+  last: {
+    validAt: row.lastConfirmedValidAt,
+    observedAt: row.lastConfirmedObservedAt,
+    actionId: row.lastConfirmedActionId,
+  },
+  closing:
+    row.closingValidAt === null
+      ? null
+      : {
+          validAt: row.closingValidAt,
+          observedAt: row.closingObservedAt!,
+          actionId: row.closingActionId!,
+        },
+  periodFrom: row.periodFrom,
+  periodTo: row.periodTo,
+  originatorActionId: row.originatorActionId,
+  grade: row.grade,
+  confirmedObservedAt: 0,
+});
+
+/** The most rows read before a chain's first run; past it, the whole chain is walked in pages. */
+const HEAD_LIMIT = 10_000;
+
+/**
+ * Fold new rows into the runs around them, reading only the chain's head.
+ * Returns false, having written nothing, when a row could change more than
+ * that: the caller then rebuilds the chain.
+ *
+ * A row between a run's first and last evidence, of that run's value, changes
+ * nothing but its grade and recency; so does a marker there whose placement
+ * also confirms the value. Rows at or before the first run's start are walked
+ * with that placement's own rows. When the walk ends with the same runs open
+ * that opened there, everything after is as it was, so they become one run.
+ */
+function applyLocally(tx: Tx, chain: DirtyChain, meta: ChainMeta): boolean {
+  const { subjectId, predicate } = chain;
+  const scope = chainScope(subjectId, predicate);
+  const existing = loadRuns(tx, scope).map(row => ({ row, run: runOf(row) }));
+  // Markers with no run to close or to date: still no runs.
+  if (existing.length === 0) return chain.newRows.every(row => isMarker(row));
+
+  const start = Math.min(...existing.map(({ run }) => run.first.validAt));
+  const older = chain.newRows.filter(row => row.validAt <= start);
+  const added: Run[] = [];
+
+  for (const row of chain.newRows) {
+    const at = row.validAt;
+    if (at <= start) continue;
+    if (!isMarker(row)) {
+      const around = existing.find(
+        ({ run }) =>
+          valueIdent(run) === valueIdent(row) && run.first.validAt < at && at < run.last.validAt
+      );
+      if (!around) return false;
+      const { run } = around;
+      run.grade = Math.max(run.grade, row.grade);
+      run.last.observedAt = Math.max(run.last.observedAt, confirmedAt(tx, row.assertionId));
+      continue;
+    }
+    for (const { run } of existing) {
+      if (run.first.validAt > at) {
+        // An earlier marker dates a start that wasn't known.
+        if (run.periodFrom === null) return false;
+      } else if (run.closing === null || run.closing.validAt >= at) {
+        const inside = run.first.validAt < at && at < run.last.validAt;
+        if (!inside || !isSightedAt(tx, chain, run, at)) return false;
+      }
+    }
+  }
+
+  if (older.length > 0) {
+    // An earlier marker dates the unknown start of a run past the head, too.
+    const unknownLater = existing.some(
+      ({ run }) => run.first.validAt > start && run.periodFrom === null
+    );
+    if (unknownLater && older.some(row => isMarker(row))) return false;
+
+    const head = journal(
+      tx,
+      subjectId,
+      predicate,
+      sql`AND o.valid_at <= ${start} ORDER BY o.valid_at LIMIT ${HEAD_LIMIT + 1}`
+    );
+    if (head.length > HEAD_LIMIT) return false;
+    const walked = computeRuns(byPlacement(head), meta.cardinality);
+    // The last run of each timeline is the one that has to carry on.
+    const ends = new Map(
+      walked.map(run => [meta.cardinality === 'one' ? '' : valueIdent(run), run])
+    );
+    const opened = existing.filter(({ run }) => run.first.validAt === start);
+    if (opened.length !== ends.size) return false;
+    for (const end of ends.values()) {
+      const match = opened.find(({ run }) => valueIdent(run) === valueIdent(end));
+      if (!match || end.closing !== null || match.run.closing?.validAt === start) return false;
+      // A tie split the run that opened there: its grade and recency may be
+      // the evidence of the part before the split.
+      const isSplit = walked.some(
+        run => run !== end && run.last.validAt === start && valueIdent(run) === valueIdent(end)
+      );
+      if (isSplit) return false;
+      const { run } = match;
+      const last = run.last.validAt === start ? end.last : run.last;
+      const observedAt = Math.max(run.last.observedAt, last.observedAt, end.confirmedObservedAt);
+      run.first = end.first;
+      run.last = { ...last, observedAt };
+      run.periodFrom = end.periodFrom;
+      run.originatorActionId = end.originatorActionId;
+      run.grade = Math.max(run.grade, end.grade);
+    }
+    const carried = new Set(ends.values());
+    added.push(...walked.filter(run => !carried.has(run)));
+  }
+
+  const entityId = subjectEntityId(tx, subjectId);
+  for (const { row, run } of existing) {
+    if (!runEqualsRow(run, row, entityId, null)) updateRun(tx, scope, entityId, row.id, run);
+  }
+  for (const run of added) insertRun(tx, scope, entityId, run);
+  return true;
+}
+
+/** The latest confirm of an assertion's claim, or 0 (see `journal`, decision B). */
+function confirmedAt(tx: Tx, assertionId: number): number {
+  return (
+    tx.get<{ t: number | null }>(
+      sql`SELECT ${confirmedAtSql(sql`a`)} AS t FROM assertions a WHERE a.id = ${assertionId}`
+    )?.t ?? 0
+  );
+}
+
+/** Whether the chain has a row of `value` at a placement. */
+function isSightedAt(tx: Tx, chain: DirtyChain, value: ValueCols, validAt: number): boolean {
+  return (
+    tx.get(sql`
+      SELECT 1 FROM observations
+      WHERE subject_id = ${chain.subjectId} AND predicate = ${chain.predicate}
+        AND valid_at = ${validAt} AND value_id IS ${value.valueId}
+        AND value_sourced_id IS ${value.valueSourcedId}
+        AND value_location_id IS ${value.valueLocationId}
+      LIMIT 1
+    `) !== undefined
   );
 }
 
@@ -661,8 +752,11 @@ interface OpenRunRow {
   grade: number;
 }
 
+/** A row's sighting, or its claim's latest confirm: a confirm advances only recency. */
+const observedAt = (row: JournalRow): number => Math.max(row.observedAt, row.confirmedAt ?? 0);
+
 /**
- * The in-order fast path. Preconditions (enforced by DirtyChain): the chain was
+ * The in-order fast path. Preconditions (`DirtyChain.inOrder`): the chain was
  * non-empty and every new row has a strictly greater valid_at than the previous
  * maximum and each other — so no equal-placement tie semantics apply and each
  * new row either extends the open run (bump last_confirmed), closes it, or
@@ -670,7 +764,7 @@ interface OpenRunRow {
  */
 function applyInOrder(tx: Tx, chain: DirtyChain, meta: ChainMeta): void {
   const newRows = sortRows(
-    loadJournal(tx, chain.subjectId, chain.predicate, chain.preMax!.validAt)
+    journal(tx, chain.subjectId, chain.predicate, sql`AND o.valid_at > ${chain.preMax!.validAt}`)
   );
   const entityId = subjectEntityId(tx, chain.subjectId);
 
@@ -725,7 +819,7 @@ function applyInOrder(tx: Tx, chain: DirtyChain, meta: ChainMeta): void {
   const bump = (run: OpenRunRow, row: JournalRow): void => {
     tx.run(sql`
       UPDATE properties SET last_confirmed_valid_at = ${row.validAt},
-        last_confirmed_observed_at = ${row.observedAt},
+        last_confirmed_observed_at = MAX(last_confirmed_observed_at, ${observedAt(row)}),
         last_confirmed_action_id = ${row.actionId},
         grade = MAX(grade, ${row.grade})
       WHERE id = ${run.id}
@@ -772,7 +866,7 @@ function applyInOrder(tx: Tx, chain: DirtyChain, meta: ChainMeta): void {
         ${chain.subjectId}, ${entityId}, ${chain.predicate}, ${row.valueId}, ${row.valueSourcedId}, ${row.valueLocationId},
         NULL, NULL, ${row.objectEntityId},
         ${row.validAt}, ${row.observedAt}, ${row.actionId},
-        ${row.validAt}, ${row.observedAt}, ${row.actionId},
+        ${row.validAt}, ${observedAt(row)}, ${row.actionId},
         NULL, NULL, NULL,
         ${periodFrom}, NULL, ${isOccurrenceType(row.actionType) ? row.actionId : null}, ${row.grade}
       )

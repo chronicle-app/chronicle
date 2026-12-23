@@ -181,6 +181,31 @@ test('extracts, transforms, validates and serializes with the minimal schema and
   }
 });
 
+test('a run that never waits still gives timers and signals a turn', async () => {
+  for (const streamExtraction of [true, false]) {
+    const timer = { fired: false };
+    class Endless extends FixtureExtractor {
+      async *extract() {
+        // Reads until the timer below has fired, or for far longer than it needs.
+        const end = Date.now() + 5000;
+        while (!timer.fired && Date.now() < end) yield this.createRecord({});
+      }
+    }
+    const timeout = setTimeout(() => {
+      timer.fired = true;
+    }, 0);
+    const runner = new Runner({ quiet: true, streamExtraction }).addExtractor(new Endless([]));
+    try {
+      await runner.setup();
+      for await (const _ of runner.run());
+      assert.ok(timer.fired);
+    } finally {
+      clearTimeout(timeout);
+      await runner.teardown();
+    }
+  }
+});
+
 test('preserves streaming and buffered extraction, post-filter limits, and iterator cleanup', async () => {
   for (const streamExtraction of [true, false]) {
     const extractor = new FixtureExtractor([{ kind: 'skip' }, { kind: 'keep' }, { kind: 'keep' }]);

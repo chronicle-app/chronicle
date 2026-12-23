@@ -88,7 +88,7 @@ export type FoldTrace =
       phase: 'chain';
       subject: number; // subject sourced id
       predicate: string;
-      path: 'unchanged' | 'fast' | 'full';
+      path: 'unchanged' | 'fast' | 'local' | 'full';
       newRows: number; // observation rows this batch added to the chain
       confirms: number; // confirm times bearing on the chain
       invalidated: boolean; // an anchor register narrowing forced the full path

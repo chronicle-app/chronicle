@@ -10,14 +10,19 @@ export interface PlacementKey {
   observedAt: number;
 }
 
+/** An observation row inserted this batch: its placement, value, and evidence. */
+export interface NewRow extends PlacementKey {
+  valueId: number | null;
+  valueSourcedId: number | null;
+  valueLocationId: number | null;
+  assertionId: number;
+  grade: number;
+}
+
 /**
  * Dirty-state for one ordinary chain (subject sourced entity, predicate)
- * accumulated across a fold batch. Tracks whether every new row landed at a
- * strictly greater `valid_at` than the chain's pre-batch maximum (and each
- * other) — the condition for the O(1) in-order fast path. Anything tied or
- * out of order falls back to the full rebuild, which is where the
- * equal-placement tie semantics (content tiebreaks, confirmation-beats-marker)
- * live.
+ * accumulated across a fold batch: the rows that landed, and what else about
+ * the chain changed. `recomputeChain` picks the cheapest path they allow.
  */
 export class DirtyChain {
   readonly subjectId: number;
@@ -25,9 +30,9 @@ export class DirtyChain {
   /** Pre-batch placement maximum (null = chain was empty). */
   readonly preMax: PlacementKey | null;
   /** New rows actually inserted this batch, in arrival order. */
-  readonly newRows: PlacementKey[] = [];
-  /** True when fast-path preconditions broke (out-of-order or tied arrival). */
-  outOfOrder = false;
+  readonly newRows: NewRow[] = [];
+  /** True when a confirm of a claim already on this chain landed this batch. */
+  confirmed = false;
   /**
    * True when an anchor Action's occurrence register narrowed this batch, so the
    * chain must fully recompute to re-derive its boundaries even though no observation
@@ -42,12 +47,21 @@ export class DirtyChain {
     this.preMax = preMax;
   }
 
-  recordNewRow(key: PlacementKey): void {
-    const prev = this.newRows.at(-1) ?? this.preMax;
-    if (prev !== null && prev !== undefined && key.validAt <= prev.validAt) {
-      this.outOfOrder = true;
-    }
-    this.newRows.push(key);
+  recordNewRow(row: NewRow): void {
+    this.newRows.push(row);
+  }
+
+  /**
+   * Whether every new row landed after all the chain had, and no two at one
+   * placement, whatever order they arrived in: the in-order path's condition.
+   */
+  get inOrder(): boolean {
+    const { preMax, newRows } = this;
+    return (
+      preMax !== null &&
+      newRows.every(row => row.validAt > preMax.validAt) &&
+      new Set(newRows.map(row => row.validAt)).size === newRows.length
+    );
   }
 }
 
