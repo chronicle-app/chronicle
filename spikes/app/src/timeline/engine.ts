@@ -33,7 +33,8 @@ export interface View {
 }
 interface Listener {
   select(action: Action | null): void;
-  view(view: View): void;
+  /** Where it's come to rest, and how much time is on the screen. */
+  view(view: View, span: number): void;
 }
 interface Item {
   c: number;
@@ -46,6 +47,17 @@ interface Item {
 const CLOSE = 8 * DAY;
 /** The steps `←` and `→` go between, as how much is on the screen. */
 const LEVELS = [2 * HOUR, DAY, 7 * DAY, (60 * YEAR) / 365, YEAR, 10 * YEAR];
+/** The same steps by name, for buttons. */
+export const SPANS = {
+  Day: LEVELS[1],
+  Week: LEVELS[2],
+  Months: LEVELS[3],
+  Year: LEVELS[4],
+  All: Infinity,
+};
+export type Span = keyof typeof SPANS;
+export const spanOf = (ms: number): Span =>
+  (Object.keys(SPANS) as Span[]).find(name => ms <= SPANS[name] * 1.2) ?? 'All';
 /** Where on the page the time you're at is. */
 const FOCUS = 0.33;
 const BINS = [HOUR, 6 * HOUR, DAY, 7 * DAY, 28 * DAY, 84 * DAY];
@@ -82,7 +94,9 @@ export class TimelineEngine {
     this.context = canvas.getContext('2d')!;
     this.hours = counts.map(([iso, n]) => [toClock(Date.parse(iso)), n]);
     this.first = this.hours[0]?.[0] ?? this.now - YEAR;
-    this.at = this.toAt = start?.at ?? this.now;
+    // With nowhere to go back to, it opens on the last things that happened.
+    const last = this.hours[this.hours.length - 1]?.[0] ?? this.now;
+    this.at = this.toAt = start?.at ?? Math.min(this.now, last + HOUR);
     this.msPerPx = this.toMsPerPx = start?.msPerPx ?? 0;
   }
 
@@ -95,7 +109,7 @@ export class TimelineEngine {
     this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.width = width;
     this.height = height;
-    if (!this.msPerPx) this.msPerPx = this.toMsPerPx = this.whole();
+    if (!this.msPerPx) this.msPerPx = this.toMsPerPx = this.zoomWithin(SPANS.Day / height);
     this.wake();
   }
   setTokens(tokens: Tokens) {
@@ -153,6 +167,11 @@ export class TimelineEngine {
     }
     this.wake();
   }
+  show(span: Span) {
+    if (span === 'All') this.showAll();
+    else this.toMsPerPx = this.zoomWithin(SPANS[span] / this.height);
+    this.wake();
+  }
   showAll() {
     this.toMsPerPx = this.whole();
     this.toAt = this.now;
@@ -193,7 +212,7 @@ export class TimelineEngine {
     const span = this.toMsPerPx * this.height;
     const to =
       by < 0
-        ? LEVELS.findLast(level => level < span * 0.95)
+        ? LEVELS.findLast(level => level < span * 0.75)
         : LEVELS.find(level => level > span * 1.05);
     this.toMsPerPx = this.zoomWithin(to ? to / this.height : by > 0 ? this.whole() : 0);
   }
@@ -288,7 +307,7 @@ export class TimelineEngine {
     this.last = moving ? time : 0;
     this.draw();
     if (moving) this.wake();
-    else this.listener.view({ at: this.at, msPerPx: this.msPerPx });
+    else this.listener.view({ at: this.at, msPerPx: this.msPerPx }, this.msPerPx * this.height);
   };
   private advance(dt: number): boolean {
     const ease = 1 - Math.exp(-dt / 70);

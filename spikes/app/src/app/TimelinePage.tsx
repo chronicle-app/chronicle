@@ -1,10 +1,10 @@
-import { Kbd } from '@mantine/core';
+import { Button, Kbd } from '@mantine/core';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Action } from '../client/types.ts';
 import { toClock } from '../timeline/clock.ts';
-import type { View } from '../timeline/engine.ts';
-import { Timeline } from '../timeline/Timeline.tsx';
+import { SPANS, spanOf, type Span, type View } from '../timeline/engine.ts';
+import { Timeline, type TimelineHandle } from '../timeline/Timeline.tsx';
 import { ActionDetails } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
 import { iso, life, useCount, yourLife } from './data.ts';
@@ -32,6 +32,8 @@ const KEYS: [keys: string[], does: string][] = [
 export function TimelinePage() {
   const counts = useCount(yourLife(), 'timestamp:hour');
   const [selected, setSelected] = useState<Action | null>(null);
+  const [span, setSpan] = useState<Span>('Day');
+  const timeline = useRef<TimelineHandle>(null);
   const start = useMemo(readView, []);
   const navigate = useNavigate();
   const on = useRef(selected);
@@ -42,13 +44,30 @@ export function TimelinePage() {
         <div className="timeline">
           <div className="timeline-stage">
             <Timeline
+              ref={timeline}
               source={life}
               counts={hours}
               start={start}
               onSelect={setSelected}
-              onView={keepView}
+              onView={(view, ms) => {
+                keepView(view);
+                setSpan(spanOf(ms));
+              }}
               onOpen={() => on.current && navigate(`/things/${on.current.id}`)}
             />
+            <div className="timeline-spans" role="group" aria-label="How much to show">
+              {(Object.keys(SPANS) as Span[]).map(name => (
+                <Button
+                  key={name}
+                  size="compact-xs"
+                  variant={name === span ? 'filled' : 'default'}
+                  aria-pressed={name === span}
+                  onClick={() => timeline.current?.show(name)}
+                >
+                  {name}
+                </Button>
+              ))}
+            </div>
           </div>
           <aside className="timeline-panel">
             {selected ? (

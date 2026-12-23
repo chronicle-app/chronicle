@@ -289,6 +289,13 @@ a.action:hover,
   touch-action: none;
   cursor: default;
 }
+.timeline-spans {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  display: flex;
+  gap: var(--space-xs);
+}
 /* Its keys work wherever you are on the page, and what you're on is marked in it. */
 .timeline-canvas:focus-visible {
   outline: none;
@@ -1030,6 +1037,10 @@ a.tile:hover .tile-title {
   }
   .timeline {
     flex-direction: column;
+  }
+  .timeline-spans {
+    top: auto;
+    bottom: var(--space-s);
   }
   .timeline-panel {
     height: 40%;

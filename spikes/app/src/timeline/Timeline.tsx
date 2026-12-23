@@ -1,16 +1,20 @@
 import { useComputedColorScheme } from '@mantine/core';
-import { useEffect, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import type { Action } from '../client/types.ts';
 import { readTokens } from '../theme/theme.ts';
-import { TimelineEngine, type Source, type View } from './engine.ts';
+import { TimelineEngine, type Source, type Span, type View } from './engine.ts';
 
+export interface TimelineHandle {
+  show(span: Span): void;
+}
 interface TimelineProps {
+  ref?: Ref<TimelineHandle>;
   source: Source;
   /** How many actions in each hour that had any. */
   counts: [iso: string, n: number][];
   start?: View;
   onSelect: (action: Action | null) => void;
-  onView: (view: View) => void;
+  onView: (view: View, span: number) => void;
   onOpen: () => void;
   /** One among other things on a page, which keeps the page's keys and scrolling for itself. */
   still?: boolean;
@@ -18,6 +22,7 @@ interface TimelineProps {
 
 /** The canvas, its size, its keys and its colours. What to draw is the engine's. */
 export function Timeline({
+  ref,
   source,
   counts,
   start,
@@ -28,6 +33,7 @@ export function Timeline({
 }: TimelineProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<TimelineEngine>(null);
+  useImperativeHandle(ref, () => ({ show: span => engine.current?.show(span) }), []);
   const latest = useRef({ onSelect, onView, onOpen });
   latest.current = { onSelect, onView, onOpen };
   const first = useRef(start);
@@ -42,7 +48,7 @@ export function Timeline({
       readTokens(element),
       {
         select: action => latest.current.onSelect(action),
-        view: view => latest.current.onView(view),
+        view: (view, span) => latest.current.onView(view, span),
       },
       first.current
     );
@@ -53,16 +59,26 @@ export function Timeline({
     });
     watch.observe(element);
 
-    /** Keys work anywhere on the page but in a field or an open menu. */
+    /**
+     * Keys work anywhere on the page but in a field or an open menu. A link or button
+     * keeps only Enter and Space, as it's still the one focused after it's clicked.
+     */
     const busy = (e: KeyboardEvent) =>
       e.metaKey ||
       e.ctrlKey ||
       e.altKey ||
-      !!(e.target as Element).closest?.('input, textarea, [role=menu], [role=dialog], button, a');
+      !!(e.target as Element).closest?.(
+        'input:not([type=radio]), textarea, [role=menu], [role=dialog]'
+      ) ||
+      ((e.key === 'Enter' || e.key === ' ') && !!(e.target as Element).closest?.('button, a'));
     const down = (e: KeyboardEvent) => {
       if (busy(e)) return;
       if (e.key === 'Enter') latest.current.onOpen();
-      else if (made.key(e.key)) e.preventDefault();
+      else if (made.key(e.key)) {
+        e.preventDefault();
+        // So Enter then opens what you're on, not the link or button clicked before.
+        element.focus({ preventScroll: true });
+      }
     };
     const up = (e: KeyboardEvent) => made.keyUp(e.key);
     const away = () => {
