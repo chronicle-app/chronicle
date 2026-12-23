@@ -27,6 +27,9 @@
     },
     {
       "path": "../../core/persistence/tsconfig.lib.json"
+    },
+    {
+      "path": "../../core/server/tsconfig.lib.json"
     }
   ]
 }

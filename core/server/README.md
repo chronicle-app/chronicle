@@ -3,11 +3,13 @@
 Answers questions about one Chronicle archive over HTTP. It opens the archive read only.
 
 ```ts
-import { createServer } from '@chronicle.app/server';
+import { serve } from '@chronicle.app/server';
 
-const server = createServer('/path/to/chronicle.db');
-http.createServer(server.handle).listen(5337, '127.0.0.1');
+const { url, close } = await serve({ store: '/path/to/chronicle.db', port: 5337 });
 ```
+
+`chronicle serve` runs this with the web app, whose built pages are its `site`. To listen
+yourself, `createServer(store).handle` answers one request.
 
 | Address                         | What it answers                                             |
 | ------------------------------- | ----------------------------------------------------------- |
@@ -23,7 +25,7 @@ websites. That doesn't stop another program on the same machine. Don't put it on
 network.
 
 `@chronicle.app/server/sample` makes a small archive of a made-up life, for the web app
-and the tests. It isn't published yet.
+and the tests.
 
 ## Known limits
 

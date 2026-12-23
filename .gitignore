@@ -19,3 +19,4 @@ CLAUDE.local.md
 
 # Copied from the root when the CLI is packed
 apps/cli/catalog.json
+apps/cli/site/

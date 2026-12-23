@@ -16,10 +16,13 @@ CHRONICLE_DB=/path/to/chronicle.db npm run web
 
 It only ever reads the archive, and only answers this machine.
 
+`chronicle serve` serves your own archive with these pages, which the CLI ships with. From
+this repo, run `npm run build && npm run web:build`, then `node apps/cli/bin/run.js serve`.
+
 | Command                                      | What it does                                                 |
 | -------------------------------------------- | ------------------------------------------------------------ |
 | `npm run web`                                | The app and the server together. Edits to either just apply  |
-| `npm run web:start`                          | Builds both and serves them from one port, 5337              |
+| `npm run web:start`                          | Builds both and serves them from one port, 5338              |
 | `npm run sample:reset -w @chronicle.app/web` | Removes the made-up archive, so the next run makes a new one |
 
 `npm run web` uses the source of every package in `core`, so nothing needs building first.

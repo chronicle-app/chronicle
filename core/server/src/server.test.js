@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as listen, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createClient } from '@chronicle.app/client';
-import { createServer } from '../dist/index.js';
+import { createServer, serve } from '../dist/index.js';
 import { makeSample } from '../dist/sample.js';
 
 // The made-up archive, asked through the client an app uses.
@@ -94,4 +94,39 @@ test('answers only this machine, and only to read', async () => {
   assert.equal(await status({ host: 'localhost', origin: 'https://example.com' }), 403);
   assert.equal(await status({ host: 'example.com' }), 403);
   assert.equal(await status({ host: 'localhost' }, 'POST'), 405);
+});
+
+test('serves the web app and the API from one address, and nothing outside its folder', async () => {
+  const site = join(directory, 'site');
+  mkdirSync(join(site, 'assets'), { recursive: true });
+  writeFileSync(join(site, 'index.html'), 'the app');
+  writeFileSync(join(site, 'assets', 'app.js'), 'code');
+  const store = join(directory, 'sample.db');
+  const { url, close } = await serve({ store, port: 0, site });
+  try {
+    const get = async path => {
+      const res = await fetch(url + path);
+      return [res.status, await res.text()];
+    };
+    assert.deepEqual(await get('/'), [200, 'the app']);
+    assert.deepEqual(await get('/things/abc?x=1'), [200, 'the app']);
+    assert.deepEqual(await get('/assets/app.js'), [200, 'code']);
+    assert.equal((await get('/assets/gone.js'))[0], 404);
+    assert.equal(JSON.parse((await get('/api/status'))[1]).store, 'sample.db');
+    // `fetch` settles `..` itself, so this goes as it is.
+    const { port } = new URL(url);
+    const outside = await new Promise((resolve, reject) => {
+      request({ port, host: '127.0.0.1', path: '/../sample.db' }, res => {
+        res.resume();
+        resolve(res.statusCode);
+      })
+        .on('error', reject)
+        .end();
+    });
+    assert.equal(outside, 404);
+    await assert.rejects(serve({ store, port: Number(port) }), { code: 'EADDRINUSE' });
+  } finally {
+    await close();
+  }
+  await assert.rejects(fetch(url));
 });

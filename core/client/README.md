@@ -11,4 +11,4 @@ const { entities } = await client.query('type:Book');
 const book = await client.thing(entities[0].id);
 ```
 
-It uses only `fetch`, so it runs in a browser or in Node. It isn't published yet.
+It uses only `fetch`, so it runs in a browser or in Node.

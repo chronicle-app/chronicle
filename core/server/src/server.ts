@@ -25,7 +25,7 @@ export function createServer(store: string) {
     }
     const thing = /^things\/([^/]+)$/.exec(path);
     if (thing) return api.thing(decodeURIComponent(thing[1]));
-    throw new NotFound('There is only status, query and things/<id>.');
+    throw new NotFound('There is only /api/status, /api/query and /api/things/<id>.');
   }
 
   return {

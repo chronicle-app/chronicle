@@ -1,7 +1,6 @@
 {
   "name": "@chronicle.app/client",
   "version": "0.5.0",
-  "private": true,
   "description": "What a Chronicle server sends, and the code that asks it",
   "type": "module",
   "files": [
@@ -26,6 +25,10 @@
     "type": "git",
     "url": "https://github.com/chronicle-app/chronicle.git",
     "directory": "core/client"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=22.16.0"
