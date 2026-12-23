@@ -210,9 +210,9 @@
   --shadow: 0 6px 22px rgb(0 0 0 / 28%);
 }
 
-/* ---- Modernist: a Swiss company's annual report. Avenir, in few sizes and all of them
-   modest. Numbered sections, a wide margin for their names, everything a table with
-   fine rules, and red kept for the numbers and what's measured. ---- */
+/* ---- Modernist: Swiss, and built on one thing: a red spine down the left of every
+   page, with time and names on it in black. What they're of hangs off a single line
+   beside it, in Avenir, as tables with fine rules. No other colour, and no other red. ---- */
 
 [data-look='modernist'] {
   --ground: #ffffff;
@@ -222,18 +222,27 @@
   --rule: #c4c4c4;
   --accent-soft: #f2f2f2;
   --accent-text: #bd3336;
-  --bar: var(--accent);
+  --bar: var(--ink);
+  --spine: var(--accent);
+  --on-spine: #111111;
+  --on-spine-soft: #111111;
+  --spine-rule: #111111;
+  --chosen: var(--ink);
+  --on-chosen: var(--ground);
+  --on-chosen-soft: var(--ground);
+  --chosen-marker: var(--ink);
+  --on-chosen-marker: var(--ground);
   --marker-edge: var(--ground);
 
   --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --weight-strong: 600;
   --weight-title: 600;
-  --track-title: -0.012em;
-  --leading-title: 1.25;
+  --track-title: -0.03em;
+  --leading-title: 1.05;
   --text-s: 11px;
   --text-m: 13px;
   --text-l: 17px;
-  --text-xl: 34px;
+  --text-xl: 88px;
   --line: 1.4;
 
   --space-m: 20px;
@@ -261,13 +270,28 @@
   --bar-height: 56px;
   --reading: 1080px;
   --page-margin: 0;
-  --section-columns: 260px minmax(0, 1fr);
+  --section-columns: 180px minmax(0, 1fr);
   --section-number: counter(section);
+  --section-number-size: 72px;
+  /* 20 of margin, 180 of spine, 20 more, and then everything starts. */
+  --spine-width: 200px;
+  --page-label: 180px;
+  --page-clock: 192px;
+  --page-icon: 140px;
+  --page-date: 180px;
+  --icon-l: 40px;
+  --page-start: 220px;
+  --name-width: 168px;
   --section-space: 48px;
-  --label: 160px;
+  --label: 120px;
+  --timeline-dates: 200px;
+  --timeline-title: 44px;
+  --timeline-major: 20px;
+  --timeline-labels: left;
+  --timeline-figures: 1;
   --timeline-marker-radius: 0px;
-  --timeline-line: 1px;
-  --timeline-bars: 560px;
+  --timeline-line: 2px;
+  --timeline-bars: 640px;
   --timeline-bar-gap: 2px;
 }
 [data-look='modernist'][data-mantine-color-scheme='dark'] {
@@ -286,7 +310,20 @@
     --text-xl: 44px;
   }
   [data-look='modernist'] {
-    --label: 104px;
-    --section-columns: minmax(0, 1fr);
+    --text-l: 14px;
+    --text-xl: 44px;
+    --section-columns: 80px minmax(0, 1fr);
+    --section-number-size: 40px;
+    --spine-width: 100px;
+    --page-label: 80px;
+    --page-clock: 92px;
+    --page-icon: 40px;
+    --page-date: 80px;
+    --page-start: 120px;
+    --name-width: 80px;
+    --timeline-dates: 100px;
+    --timeline-title: 26px;
+    --timeline-major: 14px;
+    --timeline-bars: 200px;
   }
 }

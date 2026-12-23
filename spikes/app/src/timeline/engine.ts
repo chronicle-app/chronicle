@@ -168,7 +168,7 @@ export class TimelineEngine {
     return Math.min(this.height * FOCUS, this.top + (this.now - this.at) / this.msPerPx);
   }
   private get top() {
-    return this.tokens.row * 2;
+    return this.head + this.tokens.row * 0.7;
   }
   /** Moving the page from now starts it moving at once, not when you're a third of the way down. */
   private moved(from: number, px: number) {
@@ -276,6 +276,12 @@ export class TimelineEngine {
     return bins;
   }
 
+  private countOf(from: number, to: number): number {
+    let sum = 0;
+    for (const [c, n] of this.hours) if (c >= from && c < to) sum += n;
+    return sum;
+  }
+
   // ---- The frame loop: runs only while something moves ----------------------------
 
   private wake() {
@@ -302,6 +308,11 @@ export class TimelineEngine {
     return zooming || panning || this.glide !== 0;
   }
 
+  /** How tall the title's strip is. */
+  private get head() {
+    return Math.max(this.tokens.row * 1.3, this.tokens.title * 1.7);
+  }
+
   // ---- Drawing ------------------------------------------------------------------
 
   private draw() {
@@ -309,11 +320,13 @@ export class TimelineEngine {
     if (!width || !height) return;
     g.fillStyle = k.ground;
     g.fillRect(0, 0, width, height);
+    g.fillStyle = k.spine;
+    g.fillRect(0, 0, k.dates, height);
     g.textBaseline = 'middle';
     const top = Math.max(0, this.yOf(this.now));
 
     // The line runs from now to the first thing there is.
-    g.fillStyle = k.rule;
+    g.fillStyle = k.spineRule;
     g.fillRect(k.dates - k.line / 2, top, k.line, Math.min(height, this.yOf(this.first)) - top);
 
     if (this.isClose) this.drawItems();
@@ -326,30 +339,45 @@ export class TimelineEngine {
     // Its name is at the top for as long as you're in it.
     const span = this.msPerPx * height;
     const name = span < 3 * DAY ? longDay : span < YEAR ? longMonth : longYear;
-    for (const { c, label, major } of ticks(
+    const edge = k.dates - k.gap - k.marker / 2;
+    const marks = ticks(
       this.timeAt(height),
       Math.min(this.now, this.timeAt(0)),
       this.msPerPx,
       k.row * 1.6
-    )) {
+    );
+    // The figure for a date is for all of it, up to the next one or to now.
+    const upTo = new Map(
+      [...marks].sort((a, b) => a.c - b.c).map(({ c }, i, all) => [c, all[i + 1]?.c])
+    );
+    for (const { c, label, major } of marks) {
       const y = this.yOf(c);
-      if (y < k.row * 1.8) continue;
-      g.textAlign = 'right';
-      g.font = major ? k.fontStrong : k.fontSmall;
-      g.fillStyle = major ? k.ink : k.faint;
-      g.fillText(label, k.dates - k.gap - k.marker / 2, y);
-      g.fillStyle = k.rule;
+      if (y < this.head + k.row / 2) continue;
+      const strong = major || (k.figures && !this.isClose);
+      g.textAlign = k.labels;
+      g.font = strong ? k.fontMajor : k.fontSmall;
+      g.fillStyle = strong ? k.onSpine : k.onSpineSoft;
+      g.fillText(label, k.labels === 'left' ? k.gap : edge, y);
+      if (k.figures && !this.isClose) {
+        g.textAlign = 'right';
+        g.font = k.fontSmall;
+        g.fillText(this.countOf(c, upTo.get(c) ?? this.now + HOUR).toLocaleString(), edge, y);
+      }
+      if (this.isClose && this.shown.some(p => Math.abs(p.y - y) <= k.marker / 2)) continue;
+      g.fillStyle = k.spineRule;
       g.fillRect(k.dates - k.gap / 2, y, k.gap / 2, 1);
     }
     g.fillStyle = k.ground;
-    g.fillRect(0, 0, width, k.row * 1.3);
+    g.fillRect(0, 0, width, this.head);
+    g.fillStyle = k.spine;
+    g.fillRect(0, 0, k.dates, this.head);
     g.textAlign = 'left';
     g.font = k.fontTitle;
     g.fillStyle = k.ink;
     const title = name(this.at);
-    g.fillText(k.caps ? title.toUpperCase() : title, k.gap, k.row * 0.7);
+    g.fillText(k.caps ? title.toUpperCase() : title, k.gap, this.head * 0.54);
     g.fillStyle = k.rule;
-    g.fillRect(0, k.row * 1.3, width, 1);
+    g.fillRect(0, this.head, width, 1);
   }
 
   /** Far out: how much there was, in stretches tall enough to see. */
@@ -407,7 +435,7 @@ export class TimelineEngine {
       // How long it lasted, along the line.
       if (item.end - item.c > this.msPerPx * 4 && item.end - item.c < 2 * DAY) {
         const end = Math.max(k.row, this.yOf(item.end));
-        g.fillStyle = item === this.selected ? k.accent : k.bar;
+        g.fillStyle = item === this.selected ? k.chosenMarker : k.bar;
         g.fillRect(k.dates - k.line, end, k.line * 2, y - end);
       }
       g.fillStyle = k.faint;
@@ -417,7 +445,7 @@ export class TimelineEngine {
       const chosen = item === this.selected;
       const left = k.dates + k.marker / 2 + k.gap;
       if (chosen) {
-        g.fillStyle = k.accentSoft;
+        g.fillStyle = k.chosen;
         g.beginPath();
         g.roundRect(
           left - k.gap / 2,
@@ -428,24 +456,24 @@ export class TimelineEngine {
         );
         g.fill();
       }
-      g.fillStyle = chosen ? k.accent : k.markerFill;
-      g.strokeStyle = chosen ? k.accent : k.markerEdge;
+      g.fillStyle = chosen ? k.chosenMarker : k.markerFill;
+      g.strokeStyle = chosen ? k.chosenMarker : k.markerEdge;
       g.lineWidth = 1;
       g.beginPath();
       const round = Math.min(k.markerRadius, k.marker / 2);
       g.roundRect(k.dates - k.marker / 2, y - k.marker / 2, k.marker, k.marker, round);
       g.fill();
       g.stroke();
-      this.icon(item.action.type, k.dates, y, chosen ? k.onAccent : k.onMarker);
+      this.icon(item.action.type, k.dates, y, chosen ? k.onChosenMarker : k.onMarker);
 
       g.textAlign = 'left';
       g.font = k.fontSmall;
-      g.fillStyle = k.soft;
+      g.fillStyle = chosen ? k.onChosenSoft : k.soft;
       const time = item.action.vague ? '' : clockTime(item.c);
       g.fillText(time, left, y);
       const words = left + g.measureText('00:00').width + k.gap;
       g.font = chosen ? k.fontStrong : k.font;
-      g.fillStyle = k.ink;
+      g.fillStyle = chosen ? k.onChosen : k.ink;
       g.fillText(this.fit(item.line, width - words - k.gap), words, y);
     }
     if (!inView.length) {

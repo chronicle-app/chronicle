@@ -42,9 +42,12 @@ a {
   align-items: center;
   height: var(--bar-height);
   padding: 0 var(--space-m);
+  background: linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat;
   border-bottom: var(--hairline) solid var(--rule);
 }
 .shell-name {
+  width: var(--name-width);
+  color: var(--on-spine);
   font-weight: var(--weight-strong);
 }
 .shell-link {
@@ -67,6 +70,38 @@ a {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+.shell-main:has(> .page) {
+  background: linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat;
+}
+/* Whatever is in a page's first column is on the spine, if the theme has one. */
+.section > :first-child,
+.page > .facts > .facts-label,
+.page > article > .facts > .facts-label,
+.page > .stack .day-date,
+.page > .entity-head > :first-child,
+.page > .stack .action-time {
+  --rule: var(--spine-rule);
+  --ink: var(--on-spine);
+  --ink-soft: var(--on-spine-soft);
+
+  color: var(--ink);
+}
+.page > .facts,
+.page > article > .facts {
+  --label: var(--page-label);
+}
+.page > .stack {
+  --clock: var(--page-clock);
+}
+.page > .entity-head > :first-child {
+  margin-right: var(--page-icon);
+}
+.page > .stack .day-date {
+  max-width: var(--page-date);
+}
+.page > article > .action-head {
+  padding-left: calc(var(--page-start) - var(--space-m));
 }
 .page {
   display: flex;
@@ -333,7 +368,8 @@ a.action:hover,
 }
 .section > :first-child > .heading::before {
   display: block;
-  color: var(--accent-text);
+  font-size: var(--section-number-size);
+  line-height: 1;
   content: var(--section-number);
 }
 .swatch {
@@ -386,8 +422,11 @@ a.action:hover,
   flex-wrap: wrap;
   gap: var(--space-s);
   align-items: center;
-  padding: var(--space-s) 0;
-  background: var(--ground);
+  padding: var(--space-s) var(--space-m) var(--space-s) var(--page-start);
+  margin: 0 calc(var(--space-m) * -1);
+  background:
+    linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat,
+    var(--ground);
   border-bottom: var(--hairline) solid var(--rule);
 }
 .switcher > :first-child {
