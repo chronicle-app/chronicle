@@ -8,6 +8,8 @@ export interface Ref {
 export interface Entity extends Ref {
   /** Its current values, but for the ones that are other entities. */
   values: Record<string, unknown>;
+  /** The names of the ones that are, by property: a song's `artist`. */
+  links?: Record<string, string[]>;
 }
 export interface Role {
   /** `agent`, `object`, `result`… */
@@ -52,6 +54,10 @@ export interface Page {
   entities: Entity[];
   next?: string;
 }
+/**
+ * Keys are as the property has them. By `timestamp:hour` they're ISO, in UTC, but what's
+ * known only to the day or the month has the date alone, which is the same date anywhere.
+ */
 export type Groups = [key: string, count: number][];
 export type Thing =
   | { kind: 'action'; action: Action }

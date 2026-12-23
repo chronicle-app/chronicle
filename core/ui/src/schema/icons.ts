@@ -71,6 +71,11 @@ import { __iconNode as text } from '@tabler/icons-react/icons/IconFileText';
 import { __iconNode as thread } from '@tabler/icons-react/icons/IconMessages';
 import { __iconNode as trash } from '@tabler/icons-react/icons/IconTrash';
 import { __iconNode as video } from '@tabler/icons-react/icons/IconVideo';
+import { __iconNode as clock } from '@tabler/icons-react/icons/IconClock';
+import { __iconNode as flag } from '@tabler/icons-react/icons/IconFlag';
+import { __iconNode as house } from '@tabler/icons-react/icons/IconHome';
+import { __iconNode as mail } from '@tabler/icons-react/icons/IconMail';
+import { __iconNode as openBook } from '@tabler/icons-react/icons/IconBook2';
 import { __iconNode as world } from '@tabler/icons-react/icons/IconWorld';
 import { lineage } from './classes.js';
 
@@ -206,6 +211,18 @@ export const ICONS: Record<string, IconShape> = {
   Intangible: shapes,
   StructuredValue: ruler,
 };
+/** The few things with an icon that aren't a class: parts of a life, on the timeline. */
+export const SIGNS = {
+  doing: clock,
+  email: mail,
+  event: flag,
+  home: house,
+  pursuit: star,
+  story: openBook,
+  trip: plane,
+} satisfies Record<string, IconShape>;
+export type Sign = keyof typeof SIGNS;
+
 export const PLAIN = ['Action', 'Base', 'Entity', 'Intangible', 'StructuredValue'];
 
 /** The class whose icon this one takes: its own, or its closest parent's. */

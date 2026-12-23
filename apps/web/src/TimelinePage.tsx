@@ -1,98 +1,54 @@
-import { Button, Kbd } from '@mantine/core';
-import { useMemo, useRef, useState } from 'react';
+import { useDebouncedValue } from '@mantine/hooks';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Action } from '@chronicle.app/client';
-import { toClock } from '@chronicle.app/timeline';
-import { SPANS, spanOf, type Span, type View } from '@chronicle.app/timeline';
-import { Timeline, type TimelineHandle } from '@chronicle.app/timeline';
+import { HERE, Timeline, zoneOf, type Node, type Place } from '@chronicle.app/timeline';
 import { ActionDetails } from '@chronicle.app/ui';
-import { Asked } from './Asked.js';
-import { iso, life, useCount, yourLife } from './data.js';
+import { archive, useThingIf } from './data.js';
+
+const zone = zoneOf(HERE);
 
 /** Where you are is kept in the address, so a reload or Back comes to the same place. */
-function readView(): View | undefined {
+function readPlace(): Place | undefined {
   const query = new URLSearchParams(location.search);
   const at = Date.parse(query.get('at') ?? '');
-  const msPerPx = Number(query.get('zoom'));
-  return at && msPerPx > 0 ? { at: toClock(at), msPerPx } : undefined;
+  const scale = Number(query.get('zoom'));
+  return at && scale > 0 ? { t: zone.clock(at), scale } : undefined;
 }
-function keepView({ at, msPerPx }: View) {
-  history.replaceState(history.state, '', `/?at=${iso(at)}&zoom=${Math.round(msPerPx)}`);
+function keepPlace({ t, scale }: Place) {
+  const at = new Date(zone.instant(t)).toISOString();
+  history.replaceState(history.state, '', `/?at=${at}&zoom=${Math.round(scale)}`);
 }
-
-const KEYS: [keys: string[], does: string][] = [
-  [['→', '←'], 'Zoom in and out'],
-  [['↓', '↑'], 'Move into the past, or back'],
-  [['J', 'K'], 'Next thing down, or up'],
-  [['Enter'], "Open what you're on"],
-  [['T'], 'Go to now'],
-  [['0'], 'Everything'],
-];
 
 export function TimelinePage() {
-  const counts = useCount(yourLife(), 'timestamp:hour');
-  const [selected, setSelected] = useState<Action | null>(null);
-  const [span, setSpan] = useState<Span>('Day');
-  const timeline = useRef<TimelineHandle>(null);
-  const start = useMemo(readView, []);
+  const [on, setOn] = useState<Node | null>(null);
+  const start = useMemo(readPlace, []);
   const navigate = useNavigate();
-  const on = useRef(selected);
-  on.current = selected;
   return (
-    <Asked query={counts}>
-      {hours => (
-        <div className="timeline">
-          <div className="timeline-stage">
-            <Timeline
-              ref={timeline}
-              source={life}
-              counts={hours}
-              start={start}
-              onSelect={setSelected}
-              onView={(view, ms) => {
-                keepView(view);
-                setSpan(spanOf(ms));
-              }}
-              onOpen={() => on.current && navigate(`/things/${on.current.id}`)}
-            />
-            <div className="timeline-spans" role="group" aria-label="How much to show">
-              {(Object.keys(SPANS) as Span[]).map(name => (
-                <Button
-                  key={name}
-                  size="compact-xs"
-                  variant={name === span ? 'filled' : 'default'}
-                  aria-pressed={name === span}
-                  onClick={() => timeline.current?.show(name)}
-                >
-                  {name}
-                </Button>
-              ))}
-            </div>
-          </div>
-          <aside className="timeline-panel">
-            {selected ? (
-              <ActionDetails action={selected} />
-            ) : (
-              <div className="keys">
-                {KEYS.map(([keys, does]) => (
-                  <KeyLine key={does} keys={keys} does={does} />
-                ))}
-              </div>
-            )}
-          </aside>
-        </div>
-      )}
-    </Asked>
+    <div className="timeline">
+      <Timeline
+        source={archive}
+        start={start}
+        onSelect={setOn}
+        onView={keepPlace}
+        onOpen={({ action }) => action && navigate(`/things/${action}`)}
+      />
+      <aside className="timeline-panel">{on && <Selected node={on} />}</aside>
+    </div>
   );
 }
 
-const KeyLine = ({ keys, does }: { keys: string[]; does: string }) => (
-  <>
-    <span className="cluster">
-      {keys.map(key => (
-        <Kbd key={key}>{key}</Kbd>
+/** The record itself, once you've stopped on one. Anything else says what it gathers up. */
+function Selected({ node }: { node: Node }) {
+  const [id] = useDebouncedValue(node.action, 120);
+  const { data } = useThingIf(id);
+  if (node.action) return data?.kind === 'action' ? <ActionDetails action={data.action} /> : null;
+  return (
+    <div className="stack">
+      <p className="note">{[node.when, node.span?.dates].filter(Boolean).join(', ')}</p>
+      <h2 className="heading">{node.title}</h2>
+      {[node.sub, node.small, node.more].filter(Boolean).map(words => (
+        <p key={words}>{words}</p>
       ))}
-    </span>
-    <span className="note">{does}</span>
-  </>
-);
+    </div>
+  );
+}

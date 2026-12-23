@@ -96,7 +96,40 @@ const PHOTOS = [
   'Maya on the ridge',
   'The new kitchen',
 ];
-const TRIPS = ['Lisbon', 'Kyoto', 'The Highlands', 'Montréal', 'Oaxaca'];
+/** The parts of a life, by how many days ago each began and ended. */
+const HOMES: [name: string, from: number, to?: number][] = [
+  ['Room on Quay Street', 4380, 3150],
+  ['Flat above the bakery', 3150, 1420],
+  ['Harbour Terrace', 1420],
+];
+const JOBS: [name: string, role: string, from: number, to?: number][] = [
+  ['Port Authority', 'Surveyor', 4200, 2980],
+  ['Tide Studio', 'Developer', 2890, 1300],
+  ['Tide Studio', 'Lead developer', 1300],
+];
+const PARTNERS: [name: string, from: number, to?: number][] = [
+  ['Ana Souza', 3900, 2760],
+  ['Maya Chen', 1980],
+];
+const TRIPS: [name: string, description: string, from: number, days: number][] = [
+  ['Oaxaca', 'Ten days of markets and one very long bus', 3800, 10],
+  ['Montréal', 'Snow, bagels and the jazz bar', 2950, 7],
+  ['The Highlands', 'Walking from hut to hut', 2100, 9],
+  ['Kyoto', 'Temples, trains and too many photos', 1250, 14],
+  ['Lisbon', 'Tiles, hills and grilled sardines', 400, 9],
+  ['The lake house', 'Everyone for a long weekend', 26, 4],
+];
+const MOMENTS: [name: string, category: string, description: string, ago: number][] = [
+  ['Finished university', 'milestone', 'Everyone in the wrong size gown', 4290],
+  ['Ran the harbour half marathon', 'milestone', 'Two hours and four minutes', 3420],
+  ['The Lanterns at the Old Mill', 'concert', 'The first time hearing Paper Boats', 2800],
+  ['Met Maya', 'milestone', 'At a birthday party, by the fridge', 2010],
+  ['Swam at midnight', 'moment', 'Freezing, and worth it', 1690],
+  ['Learned to sail', 'milestone', 'Only capsized once', 1010],
+  ['Ines Vale at the Lighthouse', 'concert', 'Three encores', 640],
+  ['Got engaged', 'milestone', 'On the ridge, in the fog', 210],
+  ['Mum turned seventy', 'moment', 'Dinner at the long table', 47],
+];
 
 const thing = (type: string, source: string, sourceId: string, more: Node = {}): Node => ({
   '@type': type,
@@ -184,6 +217,33 @@ const film = ([name, creator, datePublished, genre]: (typeof FILMS)[number]) =>
     creator: [named('Person', 'letterboxd', creator)],
   });
 
+/** A day with far more of something than most: an hour of photos, songs or messages. */
+function busy(midnight: number): Node[] {
+  const start = midnight + (11 + random() * 8) * HOUR;
+  const times = Array.from(
+    { length: 14 + Math.floor(random() * 14) },
+    (_, i) => start + i * 200_000
+  );
+  const other = person('imessage', pick(PEOPLE));
+  const kind = random();
+  return times.map((t, i) => {
+    if (kind < 0.5)
+      return action('PhotographAction', 'apple-photos', t, {
+        result: thing('StillImage', 'apple-photos', `p${made}`, { caption: pick(PHOTOS) }),
+      });
+    if (kind < 0.75)
+      return action('ListenAction', 'spotify', t, { object: song(SONGS[i % SONGS.length]) });
+    const mine = i % 2 === 0;
+    return action('MessageAction', 'imessage', t, {
+      agent: mine ? me('imessage') : other,
+      result: thing('Message', 'imessage', `m${made}`, {
+        body: pick(MESSAGES),
+        recipient: [mine ? other : me('imessage')],
+      }),
+    });
+  });
+}
+
 /** One ordinary day. `midnight` is where it starts, on this machine's clock. */
 function day(midnight: number): Node[] {
   const at = (hour: number) => midnight + (hour + random()) * HOUR;
@@ -207,6 +267,17 @@ function day(midnight: number): Node[] {
         name: pick(['Porridge', 'Eggs on toast', 'Yoghurt']),
       }),
     }),
+    action(
+      'TravelAction',
+      'arc',
+      at(8),
+      {
+        result: thing('Journey', 'arc', `j${made}`, {
+          travelMode: pick(['walking', 'cycling', 'train']),
+        }),
+      },
+      12 + random() * 25
+    ),
     action('VisitAction', 'arc', at(9), { object: venue(pick(PLACES)) }, 60 + random() * 200),
     ...some(8, () => message(at(8 + random() * 14))),
     ...some(6, i =>
@@ -269,16 +340,50 @@ function day(midnight: number): Node[] {
   ];
 }
 
-const trip = (name: string, midnight: number, days: number): Node =>
-  action(
-    'TravelAction',
-    'arc',
-    midnight + 9 * HOUR,
-    {
-      result: thing('Journey', 'arc', `j-${name}`, { name: `Trip to ${name}` }),
-    },
-    days * 24 * 60
-  );
+/** The parts of a life that last, and what mattered in it. All known only to the day. */
+function life(on: (ago: number) => string): Node[] {
+  const lasted = (category: string, name: string, from: number, to?: number, more: Node = {}) =>
+    action('ExperienceAction', 'diary', 0, {
+      timestamp: undefined,
+      startTime: on(from),
+      ...(to !== undefined && { endTime: on(to) }),
+      result: thing('Session', 'diary', `${category}-${name}`, {
+        name,
+        category: [category],
+        ...more,
+      }),
+    });
+  const turn = (type: string, [name, role]: (typeof JOBS)[number], ago: number) =>
+    action(type, 'linkedin', 0, {
+      timestamp: on(ago),
+      object: named('Organization', 'linkedin', name),
+      result: thing('Tenure', 'linkedin', `${name}-${role}`, { role }),
+    });
+  return [
+    ...HOMES.map(([name, from, to]) => ({
+      ...lasted('residence', name, from, to),
+      location: thing('Venue', 'diary', name, { name }),
+    })),
+    ...JOBS.flatMap(job => [
+      turn('JoinAction', job, job[2]),
+      ...(job[3] === undefined ? [] : [turn('LeaveAction', job, job[3])]),
+    ]),
+    ...PARTNERS.map(([name, from, to]) => ({
+      ...lasted('relationship', name, from, to),
+      result: thing('Relationship', 'diary', name, { name }),
+    })),
+    ...TRIPS.map(([name, description, from, days]) =>
+      lasted('trip', name, from, from - days + 1, { description })
+    ),
+    ...MOMENTS.map(([name, category, description, ago]) =>
+      lasted(category, name, ago, undefined, { description })
+    ),
+  ];
+}
+
+const away = (ago: number) => TRIPS.some(trip => ago <= trip[2] && ago > trip[2] - trip[3]);
+const isAhead = ({ startTime, endTime, timestamp }: Node) =>
+  Date.parse(String(endTime ?? timestamp ?? startTime)) > Date.now();
 
 const beside = (db: string) => db.replace(/\.db$/, '.ops.db');
 
@@ -293,13 +398,24 @@ export async function makeSample(path: string) {
   leftovers();
   const { db, sqlite } = openDatabase({ path: making });
   const today = new Date().setHours(0, 0, 0, 0);
-  const records: Node[] = [];
-  for (let ago = 12 * 365; ago >= 1; ago--) {
-    // By the calendar, so a day starts at midnight on both sides of a clock change.
-    const midnight = new Date(today).setDate(new Date(today).getDate() - ago);
-    if (ago <= 60 || chance(0.02 + 0.06 * (1 - ago / 4380))) records.push(...day(midnight));
-    if (ago % 850 === 400)
-      records.push(trip(TRIPS[Math.floor(ago / 850) % TRIPS.length], midnight, 9));
+  // By the calendar, so a day starts at midnight on both sides of a clock change.
+  const midnightOf = (ago: number) => new Date(today).setDate(new Date(today).getDate() - ago);
+  const dateOf = (ago: number) => {
+    const d = new Date(midnightOf(ago));
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+      .map(n => String(n).padStart(2, '0'))
+      .join('-');
+  };
+  const eventful = new Set(MOMENTS.map(moment => moment[3]));
+  const records = life(dateOf);
+  for (let ago = 12 * 365; ago >= 0; ago--) {
+    if (ago <= 60 || away(ago) || eventful.has(ago) || chance(0.04 + 0.08 * (1 - ago / 4380)))
+      records.push(
+        ...[
+          ...day(midnightOf(ago)),
+          ...(chance(away(ago) ? 0.5 : 0.12) ? busy(midnightOf(ago)) : []),
+        ].filter(r => !isAhead(r))
+      );
   }
   const refused: unknown[] = [];
   await processEventBatch(db, records, {

@@ -28,8 +28,7 @@
   --space-l: 28px;
   --radius: 2px;
   --radius-chip: 2px;
-  --timeline-row: 32px;
-  --timeline-line: 1px;
+  --timeline-line: 4px;
 }
 [data-look='almanac'][data-mantine-color-scheme='dark'] {
   --ground: #191714;
@@ -66,10 +65,7 @@
   --board: 220px;
   --photo: 130px;
   --face: 28px;
-  --timeline-row: 25px;
-  --timeline-marker: 19px;
-  --timeline-marker-radius: 4px;
-  --timeline-line: 1px;
+  --timeline-line: 6px;
 }
 [data-look='console'][data-mantine-color-scheme='dark'] {
   --ground: #12171a;
@@ -105,7 +101,6 @@
   --rule-section: 2px;
   --rule-section-colour: var(--ink);
   --icon-stroke: 2;
-  --timeline-line: 3px;
 }
 [data-look='poster'][data-mantine-color-scheme='dark'] {
   --ground: #1c1213;
@@ -138,10 +133,6 @@
   --tile-edge: transparent;
   --shadow: 0 2px 12px rgb(130 50 55 / 9%);
   --rule-section: 0px;
-  --timeline-row: 33px;
-  --timeline-marker: 25px;
-  --timeline-line: 4px;
-  --timeline-bar-radius: 4px;
 }
 [data-look='bloom'][data-mantine-color-scheme='dark'] {
   --ground: #231a1e;
@@ -165,7 +156,6 @@
   --accent-soft: #f7efee;
   --accent-text: #b93437;
   --bar: var(--accent);
-  --marker-edge: var(--rule);
 
   --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --track-title: -0.012em;
@@ -187,8 +177,7 @@
   --wide: 1240px;
   --section-columns: 170px minmax(0, 1fr);
   --section-space: 28px;
-  --timeline-line: 1px;
-  --timeline-bar-gap: 2px;
+  --timeline-line: 3px;
 }
 [data-look='modernist'][data-mantine-color-scheme='dark'] {
   --ground: #141414;

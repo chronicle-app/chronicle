@@ -26,7 +26,7 @@ import {
 import { Asked } from './Asked.js';
 import { Cards, Maps } from './Board.js';
 import { CardSizes, DetailsOf } from './Entities.js';
-import { life, useCount, useCql, yourLife } from './data.js';
+import { archive, useCount, useCql } from './data.js';
 
 /** Every part of the theme and every component, with whatever the archive has in it. */
 
@@ -139,22 +139,10 @@ function Switcher() {
   );
 }
 
-const nothing = () => {};
 const Preview = () => (
-  <Asked query={useCount(yourLife(), 'timestamp:hour')}>
-    {hours => (
-      <div className="preview">
-        <Timeline
-          still
-          source={life}
-          counts={hours}
-          onSelect={nothing}
-          onView={nothing}
-          onOpen={nothing}
-        />
-      </div>
-    )}
-  </Asked>
+  <div className="preview">
+    <Timeline still source={archive} />
+  </div>
 );
 
 function Section({

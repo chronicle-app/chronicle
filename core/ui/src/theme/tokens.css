@@ -55,21 +55,6 @@
   inherits: true;
   initial-value: red;
 }
-@property --marker {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: red;
-}
-@property --on-marker {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: red;
-}
-@property --marker-edge {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: red;
-}
 @property --accent-soft {
   syntax: '<color>';
   inherits: true;
@@ -79,6 +64,12 @@
   syntax: '<color>';
   inherits: true;
   initial-value: black;
+}
+
+@property --timeline-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
 :root {
@@ -113,10 +104,12 @@
   --track-title: 0em;
   --leading-title: 1.2;
 
-  /* What a thing's icon sits on, in the timeline */
-  --marker: var(--ground);
-  --marker-edge: var(--bar);
-  --on-marker: var(--ink);
+  /* The four lanes of the timeline: where you were, what you did, who with, and the rest */
+  --lane-where: #5c7b6e;
+  --lane-doing: #64809c;
+  --lane-with: #a56b77;
+  --lane-also: #9b8152;
+  --on-lane: #ffffff;
 
   /* Maps: the ground under a place, kept quieter than what's on it */
   --map-land: var(--surface-lit);
@@ -188,14 +181,11 @@
   --preview: 420px;
 
   /* The timeline: the canvas reads these. */
-  --timeline-dates: 116px;
-  --timeline-row: 30px;
-  --timeline-marker: 22px;
-  --timeline-bars: 420px;
-  --timeline-marker-radius: 999px;
-  --timeline-line: 2px;
-  --timeline-bar-radius: 0px;
-  --timeline-bar-gap: 1px;
+  --timeline-line: 8px;
+  --timeline-radius: min(var(--radius), 10px);
+  --timeline-shadow: rgb(0 0 0 / 24%);
+  --timeline-head: 58px;
+  --timeline-date: 17.5px;
 }
 
 [data-mantine-color-scheme='dark'] {
@@ -213,7 +203,7 @@
   :root {
     --panel: 100%;
     --label: 88px;
-    --timeline-dates: 78px;
-    --timeline-bars: 200px;
+    --timeline-head: 86px;
+    --timeline-date: 15px;
   }
 }

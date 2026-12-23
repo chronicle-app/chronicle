@@ -14,7 +14,7 @@ import {
   Tile,
   whereIs,
 } from '@chronicle.app/ui';
-import { PICTURES, useCount, useCql, useGround, yourLife } from './data.js';
+import { PICTURES, useCount, useCql, useGround, YOUR_LIFE } from './data.js';
 
 /** Cards and maps with the archive's own things in them, to see a theme at work. */
 
@@ -46,13 +46,13 @@ function useDays(q: string, many: number) {
 }
 
 export function Cards() {
-  const all = useDays(yourLife(), 30);
+  const all = useDays(YOUR_LIFE, 30);
   const listens = useDays('type:ListenAction', 30);
-  const kinds = useCount(yourLife(), 'type').data ?? [];
+  const kinds = useCount(YOUR_LIFE, 'type').data ?? [];
   const photos = useCql('type:PhotographAction', 40).data?.actions ?? [];
   const songs = useCql('type:ListenAction', 300).data?.actions ?? [];
   const messages = useCql('type:MessageAction', 300).data?.actions ?? [];
-  const newest = useCql(yourLife(), 5).data?.actions ?? [];
+  const newest = useCql(YOUR_LIFE, 5).data?.actions ?? [];
 
   const pictured = [
     ...new Map(photos.map(p => [titleOf(inRole(p, 'result')[0] ?? p), p])).entries(),

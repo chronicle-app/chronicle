@@ -289,12 +289,100 @@ a.action:hover,
   touch-action: none;
   cursor: default;
 }
-.timeline-spans {
+.timeline-canvas.pointing {
+  cursor: pointer;
+}
+/* Over the canvas, which draws the line up to the date in it. */
+.timeline-head {
   position: absolute;
-  top: var(--space-s);
-  right: var(--space-s);
+  inset: 0 0 auto;
   display: flex;
+  gap: var(--space-m);
+  align-items: center;
+  height: var(--timeline-head);
+  padding: 0 var(--space-m) 0 var(--cards);
+  pointer-events: none;
+}
+.timeline-date {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--dates);
+  height: var(--timeline-head);
+  margin: 0;
+  font-size: var(--timeline-date);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-title);
+  text-align: right;
+}
+.timeline-year {
+  font-size: var(--text-m);
+  color: var(--ink-soft);
+}
+.timeline-beyond {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.timeline-levels {
+  display: flex;
+  flex: none;
   gap: var(--space-xs);
+  align-items: center;
+  pointer-events: auto;
+}
+.timeline-levels button:not([aria-pressed='true']) {
+  color: var(--ink-soft);
+}
+.timeline-step {
+  display: none;
+}
+.timeline-opening {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+.timeline-keys {
+  columns: 2;
+  column-gap: var(--space-l);
+}
+.timeline-keys section {
+  margin-bottom: var(--space-l);
+  break-inside: avoid;
+}
+.key-line {
+  display: contents;
+}
+.jump-field {
+  padding: 0 var(--space-m);
+}
+.jump-choice {
+  display: flex;
+  gap: var(--space-m);
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-s) var(--space-m);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.jump-choice.on {
+  background: var(--surface-lit);
 }
 /* Its keys work wherever you are on the page, and what you're on is marked in it. */
 .timeline-canvas:focus-visible {
@@ -1038,12 +1126,31 @@ a.tile:hover .tile-title {
   .timeline {
     flex-direction: column;
   }
-  .timeline-spans {
-    top: auto;
-    bottom: var(--space-s);
+  .timeline-head {
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .timeline-beyond {
+    flex: none;
+    max-width: 100%;
+  }
+  /* There's room for the level you're at, and one in or out. */
+  .timeline-levels [aria-pressed='false'] {
+    display: none;
+  }
+  .timeline-step {
+    display: flex;
+  }
+  .timeline-by-key {
+    display: none;
+  }
+  .timeline-keys {
+    columns: 1;
   }
   .timeline-panel {
-    height: 40%;
+    height: 30%;
     border-top: var(--hairline) solid var(--rule);
     border-left: none;
   }

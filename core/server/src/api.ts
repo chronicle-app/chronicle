@@ -41,6 +41,11 @@ const isRef = (value: unknown) =>
   [value]
     .flat()
     .some(v => typeof v === 'object' && v !== null && '@type' in v && v['@type'] !== 'Location');
+const namesIn = (value: unknown) =>
+  [value].flat().flatMap(v => {
+    const { name } = v as { name?: unknown };
+    return typeof name === 'string' ? [name] : [];
+  });
 const inList = (ids: number[]) => ids.map(Number).join(',') || 'NULL';
 
 const steer = (sql: string) =>
@@ -87,12 +92,21 @@ export function createApi(path: string) {
 
   function entities(ids: number[]): Entity[] {
     const keys = entityKeys(ids);
-    return serializeRows(db, 'entities', ids).map(({ '@type': types, name, ...rest }, i) => ({
-      id: keys.get(ids[i]) ?? '',
-      type: closest(types),
-      ...(typeof name === 'string' && { name }),
-      values: Object.fromEntries(Object.entries(rest).filter(([, value]) => !isRef(value))),
-    }));
+    return serializeRows(db, 'entities', ids).map(({ '@type': types, name, ...rest }, i) => {
+      const [linked, values] = [true, false].map(refs =>
+        Object.entries(rest).filter(([, value]) => isRef(value) === refs)
+      );
+      const links = linked
+        .map(([property, value]) => [property, namesIn(value)] as const)
+        .filter(([, names]) => names.length > 0);
+      return {
+        id: keys.get(ids[i]) ?? '',
+        type: closest(types),
+        ...(typeof name === 'string' && { name }),
+        values: Object.fromEntries(values),
+        ...(links.length > 0 && { links: Object.fromEntries(links) }),
+      };
+    });
   }
 
   function actions(ids: number[]): Action[] {
@@ -220,12 +234,18 @@ export function createApi(path: string) {
       if (inferQueryTarget(lowered) !== 'actions')
         throw new Error(`Only actions happen at a time, and "${q}" asks for entities.`);
       const { where, params } = compileActionWhere(sqlite, lowered);
-      const rows = all<{ at: number; n: number }>(
-        `SELECT CAST(FLOOR(a.occurred_at / ${HOUR}.0) AS INTEGER) AS at, COUNT(*) AS n
-         FROM actions a WHERE ${where} GROUP BY 1 ORDER BY 1`,
+      const rows = all<{ vague: number; at: number; n: number }>(
+        `SELECT (a.time_latest > a.time_earliest) IS TRUE AS vague,
+           CAST(FLOOR(a.occurred_at / ${HOUR}.0) AS INTEGER) AS at, COUNT(*) AS n
+         FROM actions a WHERE ${where} GROUP BY 1, 2 ORDER BY 2`,
         ...(params as (string | number)[])
       );
-      return { groups: rows.map(r => [new Date(r.at * HOUR).toISOString(), r.n]) };
+      return {
+        groups: rows.map(r => [
+          new Date(r.at * HOUR).toISOString().slice(0, r.vague ? 10 : undefined),
+          r.n,
+        ]),
+      };
     },
 
     thing(key: string): Thing {
