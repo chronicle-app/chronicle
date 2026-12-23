@@ -10,6 +10,7 @@ import {
 import { openDatabase } from '@chronicle.app/persistence/node';
 import { CLASS_PARENTS } from '@chronicle.app/schema';
 import type {
+  Tally,
   Action,
   Entity,
   Groups,
@@ -132,16 +133,29 @@ export function createApi(path: string) {
     });
   }
 
-  /** The entities it points at, and the ones that point at it. */
+  /** The entities it points at, and the ones that point at it, by property and type. */
   function relations(id: number): Relation[] {
     const open = 'cached_period_to IS NULL AND agent_sourced_id IS NULL';
-    const rows = all<{ property: string; direction: 'out' | 'in'; entity: number }>(
-      `SELECT DISTINCT predicate AS property, 'out' AS direction, cached_object_entity_id AS entity
-         FROM properties WHERE cached_entity_id = ? AND cached_object_entity_id IS NOT NULL AND ${open}
-       UNION ALL
-       SELECT * FROM (SELECT DISTINCT predicate, 'in', cached_entity_id
-         FROM properties WHERE cached_object_entity_id = ? AND ${open}
-         ORDER BY cached_entity_id DESC LIMIT 60)`,
+    const rows = all<{
+      property: string;
+      direction: 'out' | 'in';
+      entity: number;
+      type: string;
+      total: number;
+    }>(
+      `WITH ends AS (
+         SELECT DISTINCT predicate AS property, 'out' AS direction, cached_object_entity_id AS entity
+           FROM properties WHERE cached_entity_id = ? AND cached_object_entity_id IS NOT NULL AND ${open}
+         UNION ALL
+         SELECT DISTINCT predicate, 'in', cached_entity_id
+           FROM properties WHERE cached_object_entity_id = ? AND ${open}
+       )
+       SELECT property, direction, entity, type, total FROM (
+         SELECT *, COUNT(*) OVER (PARTITION BY property, direction, type) AS total,
+           ROW_NUMBER() OVER (PARTITION BY property, direction, type ORDER BY entity DESC) AS place
+         FROM (SELECT *, (SELECT MIN(type) FROM sourced_entities WHERE entity_id = entity) AS type
+           FROM ends))
+       WHERE place <= 60 ORDER BY direction DESC, total, property, type, place`,
       id,
       id
     );
@@ -150,12 +164,30 @@ export function createApi(path: string) {
       const words = name ?? values.caption ?? values.body;
       return { id: key, type, ...(typeof words === 'string' && { name: words }) };
     };
-    return rows.map(({ property, direction }, i) => ({
-      property,
-      direction,
-      entity: ref(found[i]),
-    }));
+    const refs = new Map(rows.map((row, i) => [row, ref(found[i])]));
+    return [...Map.groupBy(rows, r => `${r.direction} ${r.property} ${r.type}`).values()].map(
+      group => ({
+        property: group[0].property,
+        direction: group[0].direction,
+        total: group[0].total,
+        entities: group.map(row => refs.get(row)!),
+      })
+    );
   }
+
+  /** What was done with it: every action it had a part in, counted by kind. */
+  const history = (id: number): Tally[] =>
+    all<{ type: string; role: string; total: number; first: number; last: number }>(
+      `SELECT a.type, e.role, COUNT(DISTINCT a.id) AS total,
+         MIN(a.occurred_at) AS first, MAX(a.occurred_at) AS last
+       FROM action_role_edges e JOIN actions a ON a.id = e.action_id
+       WHERE e.cached_entity_id = ? GROUP BY 1, 2 ORDER BY total DESC`,
+      id
+    ).map(({ first, last, ...row }) => ({
+      ...row,
+      first: new Date(first).toISOString(),
+      last: new Date(last).toISOString(),
+    }));
 
   return {
     status(): Omit<Status, 'store'> {
@@ -204,6 +236,7 @@ export function createApi(path: string) {
         kind: 'entity',
         entity: entities([entity.id])[0],
         relations: relations(entity.id),
+        history: history(entity.id),
         actions: actions(queryEntityActionIds(store, entity.id, { limit: 50 }).ids),
       };
     },

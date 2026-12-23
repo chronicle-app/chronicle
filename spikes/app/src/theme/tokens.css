@@ -140,12 +140,6 @@
   --chip-ground: var(--surface);
   --chip-edge: var(--rule);
   --chip-pad: var(--space-s);
-  --card-edges: var(--hairline);
-  --card-pad: var(--space-m);
-  --card-rule: var(--rule);
-  --card-flow: column;
-  --card-tile: var(--tile);
-  --card-gap: var(--space-m);
   --shadow: none;
   --tile-edge: var(--rule);
   /* Rules between the rows of a table: facts, and actions */
@@ -175,7 +169,13 @@
   --photo: 170px;
   --map: 400px;
   --map-small: 150px;
+  --map-medium: 230px;
   --face: 36px;
+  /* Pictures on cards, and the three sizes side by side */
+  --figure-m: 150px;
+  --figure-l: 190px;
+  --sizes: 240px 210px minmax(0, 1fr);
+  --details: 320px;
   --text-stat: 40px;
   --road: 1.5px;
   --road-major: 3.5px;

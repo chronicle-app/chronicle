@@ -100,10 +100,6 @@ a {
   grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
   gap: var(--space-m);
 }
-.tiles:has(> .card) {
-  grid-template-columns: repeat(auto-fill, minmax(var(--card-tile), 1fr));
-  gap: var(--card-gap);
-}
 .heading {
   font-family: var(--font-title);
   font-size: var(--text-l);
@@ -181,19 +177,7 @@ a {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.card {
-  display: flex;
-  gap: var(--space-m);
-  align-items: flex-start;
-  padding: var(--card-pad);
-  background: var(--surface);
-  border: 0 solid var(--card-rule);
-  border-width: var(--card-edges);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-a.chip:hover,
-a.card:hover .card-title {
+a.chip:hover {
   color: var(--accent-text);
 }
 a.chip:hover {
@@ -202,8 +186,7 @@ a.chip:hover {
 .card-words {
   display: flex;
   flex: 1;
-  flex-direction: var(--card-flow);
-  justify-content: space-between;
+  flex-direction: column;
   min-width: 0;
 }
 .card-title {
@@ -325,6 +308,348 @@ a.action:hover,
   grid-template-columns: max-content 1fr;
   gap: var(--space-s) var(--space-m);
   align-items: center;
+}
+
+/* ---- An entity as a card, in three sizes ---- */
+
+.entity-card {
+  --figure: var(--face);
+
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-s);
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--hairline) solid var(--tile-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.entity-card[data-size='m'] {
+  --figure: var(--figure-m);
+
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+}
+.entity-card[data-size='l'] {
+  --figure: var(--figure-l);
+
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+}
+.entity-card-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.entity-card:not([data-size='s']) .entity-card-words {
+  gap: var(--space-xs);
+  padding: var(--space-m);
+}
+.entity-card-title {
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.entity-card[data-size='s'] .entity-card-title,
+.entity-card[data-size='s'] .note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entity-card[data-size='l'] .entity-card-title {
+  font-family: var(--font-title);
+  font-size: var(--text-l);
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--track-title);
+}
+a.entity-card:hover .entity-card-title {
+  color: var(--accent-text);
+}
+.entity-card .quote {
+  flex: none;
+}
+.about {
+  margin-top: var(--space-xs);
+}
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+  margin-top: var(--space-s);
+}
+.card-fact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.card-fact .tile-label::first-letter,
+.facts-label::first-letter,
+.relation-name::first-letter {
+  text-transform: uppercase;
+}
+.card-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+.card-foot {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  padding-top: var(--space-s);
+  margin-top: auto;
+  font-size: var(--text-s);
+  color: var(--ink-soft);
+}
+.sizes {
+  display: grid;
+  grid-template-columns: var(--sizes);
+  gap: var(--space-m);
+  align-items: start;
+}
+
+/* The picture on a card. How big it is comes from the card. */
+.figure {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--figure);
+  height: var(--figure);
+  color: var(--ink-soft);
+}
+.entity-card:not([data-size='s']) .figure {
+  background: var(--surface-lit);
+}
+.entity-card[data-size='l'] .figure {
+  width: var(--figure);
+  height: auto;
+  min-height: var(--figure);
+}
+.figure .initials,
+.figure .cover {
+  width: var(--figure);
+  height: var(--figure);
+}
+.entity-card:not([data-size='s']) .initials,
+.entity-card:not([data-size='s']) .cover {
+  width: calc(var(--figure) * 0.62);
+  height: calc(var(--figure) * 0.62);
+}
+.entity-card:not([data-size='s']) .initials {
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-title);
+}
+.figure[data-look='poster'] .cover,
+.book {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+}
+.entity-card:not([data-size='s']) .figure[data-look='poster'] .cover,
+.entity-card:not([data-size='s']) .book {
+  width: auto;
+  height: calc(var(--figure) * 0.82);
+}
+.book {
+  display: block;
+  padding: var(--space-xs);
+  overflow: hidden;
+  font-family: var(--font-title);
+  font-size: var(--text-m);
+  font-weight: var(--weight-strong);
+  line-height: 1.15;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-left: var(--space-xs) solid var(--ink);
+  border-radius: min(var(--radius), var(--space-xs));
+}
+.entity-card:not([data-size='s']) .book {
+  padding: var(--space-s);
+}
+.book[data-tone='1'] {
+  color: var(--ground);
+  background: var(--ink);
+  border-color: var(--accent);
+}
+.book[data-tone='2'] {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.figure-photo {
+  width: var(--figure);
+  height: var(--figure);
+  object-fit: cover;
+  border-radius: min(var(--radius), var(--space-xs));
+}
+.entity-card:not([data-size='s']) .figure-photo,
+.entity-card:not([data-size='s']) .figure .map {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.entity-card[data-size='l'] .figure-photo {
+  height: 0;
+  min-height: 100%;
+}
+/* What someone wrote is its own picture. */
+.entity-card[data-size='m'] .figure[data-look='words'] {
+  justify-items: start;
+  height: auto;
+  padding: var(--space-m) var(--space-m) 0;
+  background: none;
+}
+
+/* ---- All that's known of an entity ---- */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+.details-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--details), 100%), 1fr));
+  gap: var(--space-l) var(--space-xl);
+}
+.tag {
+  padding: 0 var(--space-s);
+  background: var(--surface-lit);
+  border-radius: var(--radius-chip);
+}
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: var(--space-xs);
+}
+.link:hover {
+  color: var(--accent-text);
+}
+.more {
+  align-self: start;
+  padding: 0;
+  font: inherit;
+  color: var(--accent-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.more:hover {
+  text-decoration: underline;
+}
+.relations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.relation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.relation-name {
+  margin: 0;
+  display: flex;
+  gap: var(--space-s);
+  justify-content: space-between;
+  padding-bottom: var(--space-xs);
+  font-weight: var(--weight);
+  color: var(--ink-soft);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.relation-count {
+  font-size: var(--text-s);
+}
+.relation-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.relation-row {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-xs) 0;
+}
+a.relation-row:hover {
+  color: var(--accent-text);
+}
+.connections {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 3fr) minmax(var(--space-l), 1fr) minmax(0, 2.4fr) minmax(var(--space-l), 1fr)
+    minmax(0, 3fr);
+  align-items: stretch;
+  justify-content: center;
+  padding: var(--space-m);
+  background: var(--surface);
+  border: var(--hairline) solid var(--tile-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+/* With nothing on one side, the rest is as wide as it was and in the middle. */
+.connections[data-sides='1'] {
+  grid-template-columns: minmax(0, 3fr) minmax(var(--space-l), 1fr) minmax(0, 2.4fr);
+  padding: var(--space-m) max(var(--space-m), 16%);
+}
+/* A place's map is one of the things known about it, and not the main one. */
+.details .map {
+  height: var(--map-medium);
+}
+/* Each box has an equal share of the height, which is where the lines go to. */
+.connections-side {
+  display: grid;
+  grid-auto-rows: 1fr;
+  align-items: center;
+}
+.connections-side > .node {
+  margin: var(--space-xs) 0;
+}
+.connections-lines {
+  width: 100%;
+  height: 100%;
+}
+.connections-lines path {
+  fill: none;
+  stroke: var(--bar);
+  stroke-width: var(--road);
+  vector-effect: non-scaling-stroke;
+}
+.node {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-s) var(--space-m);
+  background: var(--ground);
+  border: var(--hairline) solid var(--rule);
+  border-radius: min(var(--radius), var(--space-m));
+}
+a.node:hover {
+  border-color: var(--accent);
+}
+.node[data-middle] {
+  flex-direction: column;
+  align-self: center;
+  justify-content: center;
+  padding: var(--space-m);
+  text-align: center;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.node-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
 }
 
 /* ---- Bigger cards ---- */
@@ -682,6 +1007,18 @@ a.tile:hover .tile-title {
 }
 
 @media (max-width: 800px) {
+  /* The same boxes, one above another, and no lines. */
+  .connections[data-sides],
+  .sizes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+  .connections[data-sides] {
+    padding: var(--space-s);
+  }
+  .connections-lines {
+    display: none;
+  }
   .tile[data-wide] {
     grid-column: auto;
   }

@@ -25,11 +25,25 @@ export interface Action {
   vague?: true;
   roles: Role[];
 }
+/** One property, and everything of one type on the other end of it. */
 export interface Relation {
   property: string;
-  /** `out`: this has it. `in`: the other one says it of this. */
+  /** `out`: this has it. `in`: the others say it of this. */
   direction: 'out' | 'in';
-  entity: Ref;
+  /** How many there are, which can be more than came. */
+  total: number;
+  /** The newest of them. */
+  entities: Ref[];
+}
+/** Everything of one kind that was done with an entity. */
+export interface Tally {
+  /** The kind of action. */
+  type: string;
+  role: string;
+  total: number;
+  /** ISO, in UTC. */
+  first: string;
+  last: string;
 }
 
 export interface Page {
@@ -41,7 +55,7 @@ export interface Page {
 export type Groups = [key: string, count: number][];
 export type Thing =
   | { kind: 'action'; action: Action }
-  | { kind: 'entity'; entity: Entity; relations: Relation[]; actions: Action[] };
+  | { kind: 'entity'; entity: Entity; relations: Relation[]; history: Tally[]; actions: Action[] };
 export interface Status {
   store: string;
   actions: number;

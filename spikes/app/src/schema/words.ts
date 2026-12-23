@@ -1,4 +1,4 @@
-import type { Action, Entity, Ref } from '../client/types.ts';
+import type { Action, Entity, Ref, Relation, Tally } from '../client/types.ts';
 import { lineage } from './classes.ts';
 
 /** How each class is put in words. As with icons, a class without its own takes its parent's. */
@@ -43,10 +43,69 @@ const DID: Record<string, [verb: string, role: 'object' | 'result' | 'recipient'
 
 /** `MusicRecording` as "music recording", and `isPartOf` as "is part of". */
 export const plain = (name: string) =>
-  name
+  (name === 'url' ? 'link' : name)
     .replace(/(?<=.)Action$/, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/ [A-Z](?=[a-z])/g, s => s.toLowerCase());
+
+/** What a property says, from the thing that has it and from the thing it's about. */
+const SAYS: Record<string, [out: string, into: string]> = {
+  about: ['About', 'Has about it'],
+  artist: ['By', 'Made'],
+  author: ['By', 'Wrote'],
+  creator: ['By', 'Made'],
+  depicts: ['Shows', 'Shown in'],
+  inAlbum: ['On the album', 'Tracks'],
+  inReplyTo: ['In reply to', 'Replies'],
+  isPartOf: ['Part of', 'Contains'],
+  member: ['Members', 'Member of'],
+  memberOf: ['Member of', 'Members'],
+  mentions: ['Mentions', 'Mentioned in'],
+  publisher: ['Published by', 'Published'],
+  recipient: ['To', 'Received'],
+};
+export const relationOf = ({ property, direction }: Pick<Relation, 'property' | 'direction'>) =>
+  direction === 'out'
+    ? (SAYS[property]?.[0] ?? plain(property))
+    : (SAYS[property]?.[1] ?? `${plain(property)} of`);
+
+/** "1 message", and "53 messages". */
+export function manyOf(total: number, type: string): string {
+  const one = plain(type).toLowerCase();
+  const many =
+    one === 'person'
+      ? 'people'
+      : /[^aeiou]y$/.test(one)
+        ? one.replace(/y$/, 'ies')
+        : /(s|x|ch|sh)$/.test(one)
+          ? `${one}es`
+          : `${one}s`;
+  return `${total.toLocaleString()} ${total === 1 ? one : many}`;
+}
+
+/** "Listened to 166 times". */
+export function tallyOf({ type, total }: Tally): string {
+  const verb = lineage(type).flatMap(t => DID[t]?.[0] || [])[0] ?? plain(type);
+  // "Took a photo of" needs the thing after it, and here there isn't one.
+  const said = verb.replace(/^Took a (.+) of$/, total === 1 ? 'Took the $1' : 'Took a $1');
+  return total === 1 && said !== verb
+    ? said
+    : `${said} ${total === 1 ? 'once' : total === 2 ? 'twice' : `${total.toLocaleString()} times`}`;
+}
+
+/** What goes under a thing's name: who made it, or else what sort of thing it is. */
+export function underOf(entity: Ref | Entity, relations: Relation[] = []): string {
+  const values = 'values' in entity ? entity.values : {};
+  const by = relations.filter(r => r.direction === 'out');
+  const maker = by.find(r => ['artist', 'author', 'creator'].includes(r.property));
+  const to = by.find(r => ['recipient', 'memberOf', 'isPartOf'].includes(r.property));
+  const names = (r: Relation) => r.entities.map(titleOf).join(', ');
+  if (maker) return names(maker);
+  if (to) return `${relationOf(to)} ${names(to)}`;
+  const site = text(values.url)?.replace(/^https?:\/\/([^/]+).*$/, '$1');
+  const sort = text(values.category);
+  return (sort && sort[0].toUpperCase() + sort.slice(1)) ?? site ?? plain(entity.type);
+}
 
 const text = (value: unknown): string | undefined => {
   const [first] = [value].flat();

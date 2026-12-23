@@ -1,13 +1,14 @@
 import { useParams } from 'react-router';
-import { ActionDetails, Days, EntityHead, Relations, Values } from '../ui/index.ts';
+import { ActionDetails, Days, EntityDetails, EntityHead } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
-import { useThing } from './data.ts';
+import { useGround, useThing } from './data.ts';
 
 /** One action or entity, at its own address. */
 export function ThingPage() {
   const { id = '' } = useParams();
+  const ground = useGround();
   return (
-    <div className="page">
+    <div className="page" data-wide>
       <Asked query={useThing(id)}>
         {thing =>
           thing.kind === 'action' ? (
@@ -15,8 +16,7 @@ export function ThingPage() {
           ) : (
             <>
               <EntityHead entity={thing.entity} />
-              <Values entity={thing.entity} />
-              <Relations relations={thing.relations} />
+              <EntityDetails {...thing} ground={ground} />
               {thing.actions.length > 0 && <Days actions={thing.actions} />}
             </>
           )

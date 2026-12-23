@@ -47,6 +47,11 @@ It only ever reads the archive, and only answers this machine.
 **Icons** are in `src/schema/icons.ts`, by class. A class without one takes its parent's.
 The page and the canvas draw from the same paths.
 
+**Entities** have an `EntityCard` in three sizes, whose picture suits the sort of thing it
+is (`LOOKS` in `src/ui/Card.tsx`), and `EntityDetails` for all that's known of one: its
+connections as a picture, then its properties, history and relationships. How a
+relationship is put in words is in `src/schema/words.ts`.
+
 **Cards and maps** are in `src/ui` too, and `src/app/Board.tsx` fills them from the
 archive. A map draws its own streets and asks no map service, so nobody learns where
 you've been. For now it has the streets of one town, Bern, where the made-up life is;

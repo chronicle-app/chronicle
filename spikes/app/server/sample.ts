@@ -32,18 +32,43 @@ const PLACES = [
   ['Northside Climbing', 'gym', 46.9583, 7.4508],
 ] as const;
 const SONGS = [
-  ['Slow Tide', 'The Lanterns', 'Night Ferry'],
-  ['Paper Boats', 'The Lanterns', 'Night Ferry'],
-  ['Copper Wire', 'Ines Vale', 'Conductors'],
-  ['Long Division', 'Ines Vale', 'Conductors'],
-  ['Winter Light', 'Field Notes', 'Field Notes'],
+  ['Slow Tide', 'The Lanterns', 'Night Ferry', 'PT4M12S', 'folk', '2019-03-08'],
+  ['Paper Boats', 'The Lanterns', 'Night Ferry', 'PT3M5S', 'folk', '2019-03-08'],
+  ['Copper Wire', 'Ines Vale', 'Conductors', 'PT5M48S', 'electronic', '2022-10-14'],
+  ['Long Division', 'Ines Vale', 'Conductors', 'PT7M21S', 'electronic', '2022-10-14'],
+  ['Winter Light', 'Field Notes', 'Field Notes', 'PT2M54S', 'ambient', '2016-01-22'],
 ] as const;
 const BOOKS = [
-  ['The Salt Road', 'Elena Marsh'],
-  ['Small Machines', 'Elena Marsh'],
-  ['A History of Fog', 'Peter Lund'],
+  [
+    'The Salt Road',
+    'Elena Marsh',
+    412,
+    '2018-05-03',
+    ['fiction', 'historical'],
+    'Two sisters carry salt over the mountains in the last winter before the railway comes, and each keeps a different account of the journey.',
+  ],
+  [
+    'Small Machines',
+    'Elena Marsh',
+    238,
+    '2021-09-16',
+    ['fiction', 'short stories'],
+    'Eleven stories about people who mend things.',
+  ],
+  [
+    'A History of Fog',
+    'Peter Lund',
+    304,
+    '2015-02-19',
+    ['history', 'weather'],
+    'How ports, painters and pilots learned to live with not being able to see.',
+  ],
+] satisfies [string, string, number, string, string[], string][];
+const FILMS = [
+  ['The Last Ferry', 'Ruth Adeyemi', '2014-11-07', ['drama']],
+  ['Two Winters', 'Karl Voss', '2009-02-20', ['drama', 'romance']],
+  ['Signal Hill', 'Ruth Adeyemi', '2023-06-30', ['thriller']],
 ] as const;
-const FILMS = ['The Last Ferry', 'Two Winters', 'Signal Hill'];
 const MESSAGES = [
   'Are you still up for Saturday?',
   'Running ten minutes late, sorry',
@@ -110,11 +135,22 @@ function action(type: string, source: string, t: number, more: Node, minutes?: n
   };
 }
 
-const song = ([name, artist, album]: (typeof SONGS)[number]) =>
+const person = (source: string, name: string) =>
+  named('Person', source, name, {
+    ...(PEOPLE.includes(name) &&
+      name !== 'Mum' && { handle: `${name.split(' ')[0].toLowerCase()}@example.com` }),
+    ...(['Jonas Weber', 'Priya Nair'].includes(name) && {
+      memberOf: [named('Organization', 'contacts', 'Tide Studio')],
+    }),
+  });
+const song = ([name, artist, album, duration, genre, datePublished]: (typeof SONGS)[number]) =>
   thing('MusicRecording', 'spotify', name, {
     name,
+    duration,
+    genre: [genre],
     artist: [named('MusicGroup', 'spotify', artist)],
     inAlbum: named('MusicAlbum', 'spotify', album, {
+      datePublished,
       artist: [named('MusicGroup', 'spotify', artist)],
     }),
   });
@@ -124,8 +160,29 @@ const venue = ([name, category, latitude, longitude]: (typeof PLACES)[number]) =
     category: [category],
     location: { '@type': 'Location', latitude, longitude },
   });
-const book = ([name, author]: (typeof BOOKS)[number]) =>
-  thing('Book', 'goodreads', name, { name, author: [named('Person', 'goodreads', author)] });
+const book = ([
+  name,
+  author,
+  pageCount,
+  datePublished,
+  genre,
+  description,
+]: (typeof BOOKS)[number]) =>
+  thing('Book', 'goodreads', name, {
+    name,
+    pageCount,
+    datePublished,
+    genre,
+    description,
+    author: [named('Person', 'goodreads', author)],
+  });
+const film = ([name, creator, datePublished, genre]: (typeof FILMS)[number]) =>
+  thing('MovingImage', 'letterboxd', name, {
+    name,
+    datePublished,
+    genre,
+    creator: [named('Person', 'letterboxd', creator)],
+  });
 
 /** One ordinary day. `midnight` is where it starts, on this machine's clock. */
 function day(midnight: number): Node[] {
@@ -133,13 +190,13 @@ function day(midnight: number): Node[] {
   const some = (most: number, make: (i: number) => Node) =>
     Array.from({ length: Math.floor(random() * (most + 1)) }, (_, i) => make(i));
   const message = (t: number) => {
-    const person = named('Person', 'imessage', pick(PEOPLE));
+    const other = person('imessage', pick(PEOPLE));
     const mine = chance(0.5);
     return action('MessageAction', 'imessage', t, {
-      agent: mine ? me('imessage') : person,
+      agent: mine ? me('imessage') : other,
       result: thing('Message', 'imessage', `m${made}`, {
         body: pick(MESSAGES),
-        recipient: [mine ? person : me('imessage')],
+        recipient: [mine ? other : me('imessage')],
       }),
     });
   };
@@ -168,7 +225,12 @@ function day(midnight: number): Node[] {
       action('PublishAction', 'github', at(14), {
         result: thing('Changeset', 'github', `c${made}`, {
           name: pick(COMMITS),
-          isPartOf: [named('Repository', 'github', 'sam/tides')],
+          isPartOf: [
+            named('Repository', 'github', 'sam/tides', {
+              url: 'https://example.com/sam/tides',
+              description: 'Tide tables for small harbours',
+            }),
+          ],
         }),
       })
     ),
@@ -178,16 +240,9 @@ function day(midnight: number): Node[] {
       })
     ),
     ...some(1, () => action('ReadAction', 'goodreads', at(21), { object: book(pick(BOOKS)) }, 40)),
-    ...some(1, () => {
-      const name = pick(FILMS);
-      return action(
-        'WatchAction',
-        'letterboxd',
-        at(20),
-        { object: thing('MovingImage', 'letterboxd', name, { name }) },
-        110
-      );
-    }),
+    ...some(1, () =>
+      action('WatchAction', 'letterboxd', at(20), { object: film(pick(FILMS)) }, 110)
+    ),
     ...some(1, () =>
       action(
         'CallAction',
@@ -195,7 +250,7 @@ function day(midnight: number): Node[] {
         at(19),
         {
           result: thing('CallSession', 'apple-call-history', `k${made}`, {
-            recipient: [named('Person', 'apple-call-history', pick(PEOPLE))],
+            recipient: [person('apple-call-history', pick(PEOPLE))],
           }),
         },
         5 + random() * 40

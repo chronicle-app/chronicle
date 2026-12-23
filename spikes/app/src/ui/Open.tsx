@@ -9,6 +9,7 @@ export interface LinkProps {
   className: string;
   children: ReactNode;
   'data-on'?: boolean;
+  'data-size'?: string;
 }
 export const LinkContext = createContext<((props: LinkProps) => ReactNode) | null>(null);
 

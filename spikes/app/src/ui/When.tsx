@@ -21,7 +21,10 @@ const VAGUE = new Intl.DateTimeFormat(undefined, {
 });
 
 export const timeOf = (iso: string) => TIME.format(new Date(iso));
-export const dateOf = ({ start, vague }: Dated) => (vague ? VAGUE : DATE).format(new Date(start));
+const SHORT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
+export const dateOf = ({ start, vague }: Dated, how: 'long' | 'short' = 'long') =>
+  (how === 'short' ? SHORT : vague ? VAGUE : DATE).format(new Date(start));
 
 function lasted(start: string, end: string): string {
   const minutes = Math.round((Date.parse(end) - Date.parse(start)) / 60_000);

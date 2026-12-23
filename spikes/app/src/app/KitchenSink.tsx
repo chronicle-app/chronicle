@@ -10,7 +10,6 @@ import {
 } from '@mantine/core';
 import { useHotkeys } from '@mantine/hooks';
 import { useState, type ReactNode } from 'react';
-import type { Entity } from '../client/types.ts';
 import { CLASSES, isAction } from '../schema/classes.ts';
 import { iconClass } from '../schema/icons.ts';
 import { LOOKS, setLook, useLook, type Look } from '../theme/looks.ts';
@@ -21,15 +20,13 @@ import {
   Days,
   EntityCard,
   EntityChip,
-  EntityHead,
-  Relations,
   TypeName,
-  Values,
   When,
 } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
 import { Cards, Maps } from './Board.tsx';
-import { life, useCount, useCql, useThing, yourLife } from './data.ts';
+import { CardSizes, DetailsOf } from './Entities.tsx';
+import { life, useCount, useCql, yourLife } from './data.ts';
 
 /** Every part of the theme and every component, with whatever the archive has in it. */
 
@@ -57,6 +54,14 @@ export function KitchenSink() {
 
       <Section title="Cards">
         <Cards />
+      </Section>
+
+      <Section title="Entity cards" note="Each sort of thing in three sizes.">
+        <CardSizes />
+      </Section>
+
+      <Section title="Properties and relationships">
+        <DetailsOf />
       </Section>
 
       <Section title="Maps" note="Drag to move, and + or − to zoom.">
@@ -215,7 +220,6 @@ function Entities() {
       <Asked query={useCql(q, 400)}>
         {({ entities }) => {
           const each = [...new Map(entities.map(e => [e.type, e])).values()].slice(0, 12);
-          const full = each.find(e => e.type === 'MusicRecording') ?? each[0];
           return (
             <>
               <h3 className="subheading">Chip</h3>
@@ -230,7 +234,6 @@ function Entities() {
                   <EntityCard key={e.id} entity={e} />
                 ))}
               </div>
-              {full && <InFull entity={full} />}
             </>
           );
         }}
@@ -238,21 +241,6 @@ function Entities() {
     </Section>
   );
 }
-
-const InFull = ({ entity }: { entity: Entity }) => (
-  <Asked query={useThing(entity.id)}>
-    {thing =>
-      thing.kind === 'entity' && (
-        <>
-          <h3 className="subheading">Heading, values and relationships</h3>
-          <EntityHead entity={thing.entity} />
-          <Values entity={thing.entity} />
-          <Relations relations={thing.relations} />
-        </>
-      )
-    }
-  </Asked>
-);
 
 function AskAnything() {
   const [text, setText] = useState('type:Person');

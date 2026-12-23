@@ -1,6 +1,6 @@
 import type { Action, Entity } from '../client/types.ts';
 import { lineOf, mainOf, plain } from '../schema/words.ts';
-import { EntityChip, Values } from './Entity.tsx';
+import { EntityChip, Properties } from './Entity.tsx';
 import { Facts, type Fact } from './Facts.tsx';
 import { TypeIcon, TypeName } from './Icon.tsx';
 import { Open } from './Open.tsx';
@@ -39,7 +39,7 @@ export function ActionDetails({ action }: { action: Action }) {
         <When at={action} full />
       </header>
       <Facts facts={facts} />
-      {main && <Values entity={main} />}
+      {main && <Properties entity={main} />}
     </article>
   );
 }

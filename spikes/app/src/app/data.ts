@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createClient } from '../client/client.ts';
 import type { Action } from '../client/types.ts';
 import { fromClock } from '../timeline/clock.ts';
+import type { Ground } from '../ui/index.ts';
 import type { Source } from '../timeline/engine.ts';
 
 /** The app's one client, and a hook for each thing it asks. Only the app has these. */
@@ -40,3 +41,17 @@ export const life: Source = {
     return found;
   },
 };
+
+/** Stand-ins, for the made-up archive only: the server doesn't serve pictures or maps yet. */
+export const PICTURES: Record<string, string> = {
+  'Fog over the harbour': '/sample/harbour.jpg',
+  'Dinner at the long table': '/sample/dinner.jpg',
+  'Maya on the ridge': '/sample/ridge.jpg',
+  'The new kitchen': '/sample/kitchen.jpg',
+};
+export const useGround = () =>
+  useQuery({
+    queryKey: ['ground'],
+    queryFn: async (): Promise<Ground> => (await fetch('/sample/streets.json')).json(),
+    staleTime: Infinity,
+  }).data;
