@@ -43,6 +43,8 @@ jobs:
         with:
           name: schema-docs
           path: apps/schema-site/build/site
+      - name: Build web app
+        run: npm run web:build
       - name: Check formatting
         run: npm run format:check
       - name: Check package tarballs

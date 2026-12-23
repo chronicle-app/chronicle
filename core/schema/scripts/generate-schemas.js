@@ -12,7 +12,7 @@ import {
   superPropertiesOf,
 } from './terms.js';
 
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import prettierConfig from '@chronicle.app/prettier-config';
@@ -24,6 +24,8 @@ const store = new Store();
 const ttlFilePath = process.argv[2] ?? fileURLToPath(new URL('../chronicle.ttl', import.meta.url));
 const outputFilePath =
   process.argv[3] ?? fileURLToPath(new URL('../src/schema.ts', import.meta.url));
+// The hierarchy goes beside it, by itself, so a reader of only that loads no Zod.
+const parentsFilePath = join(dirname(outputFilePath), 'parents.ts');
 
 const findChildren = (store, classId) => {
   const children = store
@@ -181,6 +183,23 @@ const sortClassesTopologically = classes => {
   return sorted;
 };
 
+const shortNames = ids => JSON.stringify(ids.map(id => id.split('/').pop()).sort());
+
+// Each class's and property's parents, so a reader can widen a type or a
+// property to every term below it (hierarchy.ts).
+const parentsSource = (classes, properties) => {
+  const rows = terms =>
+    terms.map(t => `  ${JSON.stringify(t.shortName)}: ${shortNames(t.parents)},\n`).join('');
+  const byName = [...classes].sort((a, b) => a.shortName.localeCompare(b.shortName));
+  return (
+    '// Generated from chronicle.ttl. Do not edit; run npm run schema:generate.\n\n' +
+    '/** Class name → the classes it is declared a subclass of. */\n' +
+    `export const CLASS_PARENTS: Record<string, string[]> = {\n${rows(byName)}};\n\n` +
+    '/** Property name → the properties it is declared a subproperty of. */\n' +
+    `export const PROPERTY_PARENTS: Record<string, string[]> = {\n${rows(properties)}};\n`
+  );
+};
+
 const writeSchemaFile = (classes, properties, inverses, version) =>
   new Promise((resolve, reject) => {
     const schemaFile = fs.createWriteStream(outputFilePath, {
@@ -235,23 +254,7 @@ const writeSchemaFile = (classes, properties, inverses, version) =>
     }
     schemaFile.write('};\n\n');
 
-    // Each class's and property's parents, so a reader can widen a type or a
-    // property to every term below it (hierarchy.ts).
-    const shortNames = ids => JSON.stringify(ids.map(id => id.split('/').pop()).sort());
-    schemaFile.write('/** Class name → the classes it is declared a subclass of. */\n');
-    schemaFile.write('export const CLASS_PARENTS: Record<string, string[]> = {\n');
-    for (const c of [...classes].sort((a, b) => a.shortName.localeCompare(b.shortName))) {
-      schemaFile.write(`  ${JSON.stringify(c.shortName)}: ${shortNames(c.parents)},\n`);
-    }
-    schemaFile.write('};\n\n');
-    schemaFile.write('/** Property name → the properties it is declared a subproperty of. */\n');
-    schemaFile.write('export const PROPERTY_PARENTS: Record<string, string[]> = {\n');
-    for (const property of properties) {
-      schemaFile.write(
-        `  ${JSON.stringify(property.shortName)}: ${shortNames(property.parents)},\n`
-      );
-    }
-    schemaFile.write('};\n\n');
+    schemaFile.write("export { CLASS_PARENTS, PROPERTY_PARENTS } from './parents.js';\n\n");
 
     // Identity comes from the source, expressed as @key or @id, including nested nodes.
     schemaFile.write(
@@ -467,6 +470,8 @@ const objectSchemaForClassAndChildren = (classId, classes) => {
   return classIds.map(id => objectSchemaForClass(id)).join(',\n');
 };
 
+const format = source => prettier.format(source, { ...prettierConfig, parser: 'typescript' });
+
 const main = async () => {
   const ttlData = fs.readFileSync(ttlFilePath, 'utf8');
 
@@ -479,11 +484,8 @@ const main = async () => {
 
   fs.mkdirSync(dirname(outputFilePath), { recursive: true });
   await writeSchemaFile(classes, properties, inverses, schemaVersion(ttlData));
-  const formatted = await prettier.format(fs.readFileSync(outputFilePath, 'utf8'), {
-    ...prettierConfig,
-    parser: 'typescript',
-  });
-  fs.writeFileSync(outputFilePath, formatted);
+  fs.writeFileSync(outputFilePath, await format(fs.readFileSync(outputFilePath, 'utf8')));
+  fs.writeFileSync(parentsFilePath, await format(parentsSource(classes, properties)));
 
   console.log('Schema file generated successfully!');
 };

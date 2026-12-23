@@ -1,0 +1,51 @@
+{
+  "name": "@chronicle.app/timeline",
+  "version": "0.5.0",
+  "private": true,
+  "description": "A whole life on one canvas, for React",
+  "type": "module",
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.lib.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src --ext .ts,.tsx,.js && node ../ui/scripts/check-styles.js src",
+    "test": "node --test src/*.test.js"
+  },
+  "author": "Andrew Louis",
+  "license": "MIT",
+  "homepage": "https://chronicle.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chronicle-app/chronicle.git",
+    "directory": "core/timeline"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "dependencies": {
+    "@chronicle.app/client": "0.5.0",
+    "@chronicle.app/ui": "0.5.0"
+  },
+  "peerDependencies": {
+    "@mantine/core": "^9.9.1",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@chronicle.app/tsconfig": "0.5.0",
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.7.2"
+  }
+}

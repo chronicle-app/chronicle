@@ -10,6 +10,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./hierarchy": {
+      "types": "./dist/hierarchy.d.ts",
+      "import": "./dist/hierarchy.js"
+    },
     "./chronicle.ttl": "./chronicle.ttl",
     "./schema.ttl": "./chronicle.ttl"
   },

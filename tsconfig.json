@@ -20,6 +20,18 @@
       "path": "core/persistence/tsconfig.lib.json"
     },
     {
+      "path": "core/client/tsconfig.lib.json"
+    },
+    {
+      "path": "core/server/tsconfig.lib.json"
+    },
+    {
+      "path": "core/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "core/timeline/tsconfig.lib.json"
+    },
+    {
       "path": "plugins/things-todo/tsconfig.lib.json"
     },
     {

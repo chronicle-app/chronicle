@@ -1,0 +1,14 @@
+{
+  "extends": "@chronicle.app/eslint-config",
+  "env": { "browser": true },
+  "rules": {
+    "no-bitwise": "off",
+    "no-multi-assign": "off",
+    "no-return-assign": "off",
+    "no-undef": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-callback-reference": "off",
+    "unicorn/no-array-for-each": "off",
+    "unicorn/prefer-query-selector": "off"
+  }
+}

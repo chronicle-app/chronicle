@@ -1,0 +1,12 @@
+{
+  "extends": "@chronicle.app/tsconfig/app.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "emitDeclarationOnly": false
+  },
+  "include": ["src", "server", "vite.config.ts"]
+}
