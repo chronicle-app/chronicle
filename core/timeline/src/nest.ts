@@ -1351,6 +1351,7 @@ export class Nest {
 
     let y = first.height / 2;
     let at = here;
+    let ended = false;
     while (y < reach) {
       const siblings = at.parent ? this.kids(at.parent) : this.roots;
       let next = siblings[at.index + 1];
@@ -1373,7 +1374,10 @@ export class Nest {
         y += this.headOf(at.parent);
         frame(at.parent).bottom = y;
         at = at.parent;
-      } else break;
+      } else {
+        ended = true;
+        break;
+      }
     }
     y = -first.height / 2;
     at = here;
@@ -1411,9 +1415,24 @@ export class Nest {
       this.settle(box);
       this.tie(box, 1);
     }
+    if (ended && boxes.length > 0) this.upToNow(boxes.at(-1)!);
     this.boxes = boxes;
     this.frames = [...frames.values()].sort((a, b) => a.node.depth - b.node.depth);
     this.shift(line - this.yAt(focus));
+  }
+
+  /** After the last thing there is, now is close by however long ago that was. */
+  private upToNow({ node, y, height }: Box): void {
+    const { now } = this.store.o;
+    const last = this.knotP.at(-1)!;
+    if (last >= now) return;
+    const top = Math.max(height / 2 - y, this.knotY.at(-1)!);
+    const room = Math.min((now - last) / this.raw, QUIET * 2);
+    this.knotP.push(now);
+    this.knotY.push(top + room);
+    const ms = now - (node.end ?? node.t);
+    if (room > QUIET && ms > (SILENCE[node.nest] ?? DAY))
+      this.quiet.push({ y: -(top + room / 2), ms });
   }
 
   /** Moves all of it down the screen. */

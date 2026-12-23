@@ -95,6 +95,22 @@ test('there is always something on the screen, however far in', async () => {
   store.close();
 });
 
+test('now is just past the last record, however long ago that was', async () => {
+  const later = { ...overview, now: overview.now + 40 * DAY };
+  const store = new Store(later, archive, () => {});
+  const nest = new Nest(store);
+  for (const span of [32 * DAY, 25 * HOUR, 75 * 60_000]) {
+    const seen = () => {
+      store.startWishing();
+      nest.lay(later.now, span / HEIGHT, 150, HEIGHT);
+      store.fetch();
+      return nest.stops().filter(b => b.y > 0 && b.y < HEIGHT).length;
+    };
+    await until(() => seen() > 1, `${span / DAY} days`);
+  }
+  store.close();
+});
+
 test('asks for a few days at a time, only the ones still wanted, and again after a failure', async () => {
   const days = Array.from({ length: 30 }, (_, i) => i);
   const asked = [];
