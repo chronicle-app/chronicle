@@ -5,17 +5,66 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createClient } from '@chronicle.app/client';
+import { processEventBatch } from '@chronicle.app/persistence';
+import { openDatabase } from '@chronicle.app/persistence/node';
 import { createServer, serve } from '../dist/index.js';
-import { makeSample } from '../dist/sample.js';
 
-// The made-up archive, asked through the client an app uses.
+const person = (name, more) => ({ '@type': 'Person', '@key': ['@type', 'name'], name, ...more });
+const me = person('Sam Rivers', { sameAs: ['@me'] });
+let made = 0;
+const thing = (type, name, more) => ({
+  '@type': type,
+  '@key': ['@type', 'source', 'sourceId'],
+  source: 'test',
+  sourceId: name ?? `${made++}`,
+  ...(name && { name }),
+  ...more,
+});
+/** Puts records in a new store, as an import does. */
+async function store(path, records) {
+  const { db, close } = openDatabase({ path });
+  await processEventBatch(db, records, {
+    onOutcome(o) {
+      if (!o.ok) throw o.error;
+    },
+  });
+  close();
+}
+
+/** Seventy days, each with a song, a message, a call, a commit and a page. */
+const records = Array.from({ length: 70 }, (_, i) => {
+  const timestamp = new Date(Date.UTC(2024, 0, 1 + i, 9)).toISOString();
+  const lanterns = [thing('MusicGroup', 'The Lanterns')];
+  const act = (type, more) => thing(type, undefined, { timestamp, agent: me, ...more });
+  const recipient = [person('Tom Okafor')];
+  return [
+    act('ListenAction', {
+      object: thing('MusicRecording', 'Paper Boats', {
+        duration: 'PT3M5S',
+        artist: lanterns,
+        inAlbum: thing('MusicAlbum', 'Night Ferry', { artist: lanterns }),
+      }),
+    }),
+    act('MessageAction', { result: thing('Message', undefined, { body: 'Hello', recipient }) }),
+    act('CallAction', { result: thing('CallSession', undefined, { recipient }) }),
+    act('PublishAction', {
+      result: thing('Changeset', undefined, {
+        name: 'Fix the tides',
+        isPartOf: [thing('Repository', 'sam/tides')],
+      }),
+    }),
+    act('ViewAction', { object: thing('Article', 'How tides work') }),
+  ];
+}).flat();
+
+// A small archive, asked through the client an app uses.
 const directory = mkdtempSync(join(tmpdir(), 'chronicle-server-'));
 let server;
 let http;
 let client;
 before(async () => {
-  const path = join(directory, 'sample.db');
-  await makeSample(path);
+  const path = join(directory, 'test.db');
+  await store(path, records);
   server = createServer(path);
   http = listen(server.handle);
   await new Promise(resolve => {
@@ -47,6 +96,7 @@ const status = (headers, method = 'GET') =>
 
 test('pages through everything, and counts the same', async () => {
   const { actions } = await client.status();
+  assert.equal(actions, records.length);
   const hours = await client.count('type:Action', 'timestamp:hour');
   assert.equal(
     hours.reduce((sum, [, n]) => sum + n, 0),
@@ -55,7 +105,7 @@ test('pages through everything, and counts the same', async () => {
   const seen = new Set();
   let cursor;
   do {
-    const page = await client.query('type:Action', { limit: 1000, cursor });
+    const page = await client.query('type:Action', { limit: 100, cursor });
     for (const { id } of page.actions) seen.add(id);
     cursor = page.next;
   } while (cursor);
@@ -103,8 +153,8 @@ test('serves the web app and the API from one address, and nothing outside its f
   mkdirSync(join(site, 'assets'), { recursive: true });
   writeFileSync(join(site, 'index.html'), 'the app');
   writeFileSync(join(site, 'assets', 'app.js'), 'code');
-  const store = join(directory, 'sample.db');
-  const { url, close } = await serve({ store, port: 0, site });
+  const path = join(directory, 'test.db');
+  const { url, close } = await serve({ store: path, port: 0, site });
   try {
     const get = async path => {
       const res = await fetch(url + path);
@@ -114,11 +164,11 @@ test('serves the web app and the API from one address, and nothing outside its f
     assert.deepEqual(await get('/things/abc?x=1'), [200, 'the app']);
     assert.deepEqual(await get('/assets/app.js'), [200, 'code']);
     assert.equal((await get('/assets/gone.js'))[0], 404);
-    assert.equal(JSON.parse((await get('/api/status'))[1]).store, 'sample.db');
+    assert.equal(JSON.parse((await get('/api/status'))[1]).store, 'test.db');
     // `fetch` settles `..` itself, so this goes as it is.
     const { port } = new URL(url);
     const outside = await new Promise((resolve, reject) => {
-      request({ port, host: '127.0.0.1', path: '/../sample.db' }, res => {
+      request({ port, host: '127.0.0.1', path: '/../test.db' }, res => {
         res.resume();
         resolve(res.statusCode);
       })
@@ -126,7 +176,7 @@ test('serves the web app and the API from one address, and nothing outside its f
         .end();
     });
     assert.equal(outside, 404);
-    await assert.rejects(serve({ store, port: Number(port) }), { code: 'EADDRINUSE' });
+    await assert.rejects(serve({ store: path, port: Number(port) }), { code: 'EADDRINUSE' });
   } finally {
     await close();
   }

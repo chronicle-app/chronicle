@@ -14,7 +14,7 @@ import {
   Tile,
   whereIs,
 } from '@chronicle.app/ui';
-import { PICTURES, useCount, useCql, useGround, YOUR_LIFE } from './data.js';
+import { useCount, useCql, YOUR_LIFE } from './data.js';
 
 /** Cards and maps with the archive's own things in them, to see a theme at work. */
 
@@ -51,20 +51,18 @@ export function Cards() {
   const kinds = useCount(YOUR_LIFE, 'type').data ?? [];
   const photos = useCql('type:PhotographAction', 40).data?.actions ?? [];
   const songs = useCql('type:ListenAction', 300).data?.actions ?? [];
-  const messages = useCql('type:MessageAction', 300).data?.actions ?? [];
+  const messages = useCql('type:MessageAction -agent:@me', 300).data?.actions ?? [];
   const newest = useCql(YOUR_LIFE, 5).data?.actions ?? [];
 
   const pictured = [
     ...new Map(photos.map(p => [titleOf(inRole(p, 'result')[0] ?? p), p])).entries(),
   ];
-  const people = tally(
-    messages.flatMap(m => inRole(m, 'agent')).filter(e => titleOf(e) !== 'Sam Rivers')
-  );
+  const people = tally(messages.flatMap(m => inRole(m, 'agent')));
   const quote = messages.find(m => inRole(m, 'agent')[0]?.id === people[0]?.entity.id);
   return (
     <div className="board">
       {pictured.slice(0, 2).map(([title, action]) => (
-        <PhotoCard key={title} action={action} src={PICTURES[title]} />
+        <PhotoCard key={title} action={action} />
       ))}
       <Stat
         label="Last 30 days"
@@ -105,14 +103,13 @@ export function Cards() {
       </Tile>
       <Stat label="Songs, last 30 days" value={listens.sum} series={listens.last} />
       {pictured.slice(2, 4).map(([title, action]) => (
-        <PhotoCard key={title} action={action} src={PICTURES[title]} />
+        <PhotoCard key={title} action={action} />
       ))}
     </div>
   );
 }
 
 export function Maps() {
-  const ground = useGround();
   const visits = useCql('type:VisitAction', 300).data?.actions ?? [];
   const places = tally(visits.flatMap(v => inRole(v, 'object'))).filter(p => whereIs(p.entity));
   if (places.length === 0) return <p className="note">Nothing here says where it is.</p>;
@@ -124,14 +121,14 @@ export function Maps() {
     .toReversed();
   return (
     <>
-      <PlaceMap ground={ground} spots={places.map(({ entity, n }) => ({ entity, weight: n }))} />
+      <PlaceMap spots={places.map(({ entity, n }) => ({ entity, weight: n }))} />
       <div className="board">
         {places.slice(0, 3).map(({ entity, n }) => (
-          <PlaceCard key={entity.id} entity={entity} ground={ground} note={times(n, 'visit')} />
+          <PlaceCard key={entity.id} entity={entity} note={times(n, 'visit')} />
         ))}
       </div>
       <h3 className="subheading">The last four places, in order</h3>
-      <PlaceMap ground={ground} spots={lately} route />
+      <PlaceMap spots={lately} route />
     </>
   );
 }

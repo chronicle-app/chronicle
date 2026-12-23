@@ -1,12 +1,11 @@
 import { useParams } from 'react-router';
 import { ActionDetails, Days, EntityDetails, EntityHead } from '@chronicle.app/ui';
 import { Asked } from './Asked.js';
-import { useGround, useThing } from './data.js';
+import { useThing } from './data.js';
 
 /** One action or entity, at its own address. */
 export function ThingPage() {
   const { id = '' } = useParams();
-  const ground = useGround();
   return (
     <div className="page" data-wide>
       <Asked query={useThing(id)}>
@@ -16,7 +15,7 @@ export function ThingPage() {
           ) : (
             <>
               <EntityHead entity={thing.entity} />
-              <EntityDetails {...thing} ground={ground} />
+              <EntityDetails {...thing} />
               {thing.actions.length > 0 && <Days actions={thing.actions} />}
             </>
           )

@@ -1,20 +1,15 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { makeSample } from '@chronicle.app/server/sample';
 
-const SAMPLE = '.data/sample.db';
-
-/** The archive in CHRONICLE_DB, or a made-up one, which is made the first time. */
-export async function findStore(say: (words: string) => void): Promise<string> {
+/** The archive in CHRONICLE_DB. Without one there's nothing to show, so it stops and says so. */
+export function findStore(): string {
   const given = process.env.CHRONICLE_DB;
-  if (given) {
-    const path = resolve(process.env.INIT_CWD ?? '.', given);
-    if (!existsSync(path)) throw new Error(`Can't find an archive at ${path}.`);
-    return path;
-  }
-  if (!existsSync(SAMPLE)) {
-    say('Making a sample archive, this once…');
-    await makeSample(SAMPLE);
-  }
-  return SAMPLE;
+  // From where the command was typed, as npm runs it in this folder.
+  const path = given && resolve(process.env.INIT_CWD ?? '.', given);
+  if (path && existsSync(path)) return path;
+  throw new Error(
+    `${path ? `No archive at ${path}` : 'No archive given'}. ` +
+      'Put its path before the command: `CHRONICLE_DB=/path/to/chronicle.db npm run web`. ' +
+      'To make one, run `chronicle import <source> --db /path/to/chronicle.db`.'
+  );
 }

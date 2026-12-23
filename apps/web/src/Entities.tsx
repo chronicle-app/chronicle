@@ -1,15 +1,14 @@
 import { SegmentedControl } from '@mantine/core';
 import { useState } from 'react';
 import type { Entity } from '@chronicle.app/client';
-import { titleOf } from '@chronicle.app/ui/schema';
 import { EntityCard, EntityDetails, EntityHead } from '@chronicle.app/ui';
 import { Asked } from './Asked.js';
-import { PICTURES, useCql, useGround, useThing } from './data.js';
+import { useCql, useThing } from './data.js';
 
 /** One of each broad sort of entity, from the archive. */
 
 const SORTS = [
-  { type: 'Person', label: 'Person', q: 'type:Person -name:"Sam Rivers"' },
+  { type: 'Person', label: 'Person', q: 'type:Person' },
   { type: 'Book', label: 'Book', q: 'type:Book' },
   { type: 'MusicRecording', label: 'Song', q: 'type:MusicRecording' },
   { type: 'MusicAlbum', label: 'Album', q: 'type:MusicAlbum' },
@@ -35,13 +34,10 @@ function Sizes({ label, q }: (typeof SORTS)[number]) {
 }
 
 function InSizes({ label, entity }: { label: string; entity: Entity }) {
-  const ground = useGround();
   const { data } = useThing(entity.id);
   const known = data?.kind === 'entity' ? data : { relations: [], history: [] };
   const given = {
     entity,
-    ground,
-    picture: PICTURES[titleOf(entity)],
     relations: known.relations,
     history: known.history,
   };
@@ -80,14 +76,13 @@ export function DetailsOf() {
 }
 
 function Known({ id }: { id: string }) {
-  const ground = useGround();
   return (
     <Asked query={useThing(id)}>
       {thing =>
         thing.kind === 'entity' && (
           <>
             <EntityHead entity={thing.entity} />
-            <EntityDetails {...thing} ground={ground} />
+            <EntityDetails {...thing} />
           </>
         )
       }

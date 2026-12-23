@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { findStore } from './server/store.js';
 
 const core = fileURLToPath(new URL('../../core/', import.meta.url));
 
@@ -40,10 +41,7 @@ function chronicleServer(): Plugin {
     apply: 'serve',
     async configureServer(vite) {
       const { logger } = vite.config;
-      const { findStore } = (await vite.ssrLoadModule(
-        '/server/store.ts'
-      )) as typeof import('./server/store.js');
-      const path = await findStore(words => logger.info(`\n  ${words}`));
+      const path = findStore();
       const current = async () => {
         const from = (await vite.ssrLoadModule('@chronicle.app/server')) as Server;
         if (running?.from !== from) {

@@ -1,7 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { createClient } from '@chronicle.app/client';
 import { createArchive } from '@chronicle.app/timeline';
-import type { Ground } from '@chronicle.app/ui';
 
 /** The app's one client, and a hook for each thing it asks. Only the app has these. */
 export const client = createClient();
@@ -26,23 +25,5 @@ export const useThingIf = (id?: string) =>
  */
 export const YOUR_LIFE = 'type:Action -type:PublishAction | type:PublishAction agent:@me';
 
-/** Stand-ins, for the made-up archive only: the server doesn't serve pictures or maps yet. */
-export const PICTURES: Record<string, string> = {
-  'Fog over the harbour': '/sample/harbour.jpg',
-  'Dinner at the long table': '/sample/dinner.jpg',
-  'Maya on the ridge': '/sample/ridge.jpg',
-  'The new kitchen': '/sample/kitchen.jpg',
-};
-/** Everything the timeline asks for. */
-export const archive = createArchive(client, {
-  picture: ({ type, roles }) =>
-    type === 'PhotographAction'
-      ? PICTURES[String(roles.find(r => r.role === 'result')?.entity.values.caption)]
-      : undefined,
-});
-export const useGround = () =>
-  useQuery({
-    queryKey: ['ground'],
-    queryFn: async (): Promise<Ground> => (await fetch('/sample/streets.json')).json(),
-    staleTime: Number.POSITIVE_INFINITY,
-  }).data;
+/** Everything the timeline asks for. The server doesn't send pictures yet. */
+export const archive = createArchive(client);

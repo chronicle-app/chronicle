@@ -9,8 +9,7 @@
     "start": "npm run build && node build/main.js",
     "build": "vite build && vite build --ssr server/main.ts --outDir build --emptyOutDir false",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint src server scripts vite.config.ts --ext .ts,.tsx,.js && node ../../core/ui/scripts/check-styles.js src",
-    "sample:reset": "node scripts/sample.js"
+    "lint": "eslint src server vite.config.ts --ext .ts,.tsx,.js && node ../../core/ui/scripts/check-styles.js src"
   },
   "author": "Andrew Louis",
   "license": "MIT",

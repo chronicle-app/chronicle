@@ -24,9 +24,6 @@ There's no sign-in yet, so it answers only requests to `localhost` and refuses o
 websites. That doesn't stop another program on the same machine. Don't put it on a
 network.
 
-`@chronicle.app/server/sample` makes a small archive of a made-up life, for the web app
-and the tests.
-
 ## Known limits
 
 - `type:Action` between two dates goes through every action by its type. `byDate` in
