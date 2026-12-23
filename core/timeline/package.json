@@ -1,6 +1,6 @@
 {
   "name": "@chronicle.app/timeline",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "A whole life on one canvas, for React",
   "type": "module",
@@ -32,17 +32,17 @@
     "node": ">=22.16.0"
   },
   "dependencies": {
-    "@chronicle.app/client": "0.5.0",
-    "@chronicle.app/ui": "0.5.0"
+    "@chronicle.app/client": "0.6.0",
+    "@chronicle.app/ui": "0.6.0"
   },
   "peerDependencies": {
     "@mantine/core": "^9.9.1",
     "react": "^19.3.1"
   },
   "devDependencies": {
-    "@chronicle.app/persistence": "0.5.0",
-    "@chronicle.app/server": "0.5.0",
-    "@chronicle.app/tsconfig": "0.5.0",
+    "@chronicle.app/persistence": "0.6.0",
+    "@chronicle.app/server": "0.6.0",
+    "@chronicle.app/tsconfig": "0.6.0",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@types/react": "^19.3.4",

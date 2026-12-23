@@ -1,5 +1,13 @@
 # @chronicle.app/foodnoms
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [668d1fb]
+  - @chronicle.app/apple@0.6.0
+  - @chronicle.app/etl-sqlite@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
