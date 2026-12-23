@@ -28,6 +28,7 @@ import {
   When,
 } from '../ui/index.ts';
 import { Asked } from './Asked.tsx';
+import { Cards, Maps } from './Board.tsx';
 import { life, useCount, useCql, useThing, yourLife } from './data.ts';
 
 /** Every part of the theme and every component, with whatever the archive has in it. */
@@ -50,9 +51,21 @@ const SIZES = ['s', 'm', 'l', 'xl'];
 
 export function KitchenSink() {
   return (
-    <div className="page">
+    <div className="page" data-wide>
       <h1 className="entity-title">Kitchen sink</h1>
       <Switcher />
+
+      <Section title="Cards">
+        <Cards />
+      </Section>
+
+      <Section title="Maps" note="Drag to move, and + or − to zoom.">
+        <Maps />
+      </Section>
+
+      <Section title="Timeline" note="Click to go closer.">
+        <Preview />
+      </Section>
 
       <Section title="Colours" note="Named for what they're for.">
         <div className="tiles">
@@ -85,10 +98,6 @@ export function KitchenSink() {
         <TextInput label="A field" placeholder="Type here" />
         <Alert title="Something to know">What happened, and what to do about it.</Alert>
         <Skeleton height="var(--space-l)" />
-      </Section>
-
-      <Section title="Timeline" note="Click to go closer.">
-        <Preview />
       </Section>
 
       <Newest />

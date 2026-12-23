@@ -36,18 +36,20 @@ a {
   height: 100%;
 }
 .shell-bar {
+  --ink: var(--bar-ink);
+  --ink-soft: var(--bar-ink-soft);
+
   display: flex;
   flex: none;
   gap: var(--space-l);
   align-items: center;
   height: var(--bar-height);
   padding: 0 var(--space-m);
-  background: linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat;
+  color: var(--ink);
+  background: var(--bar-ground);
   border-bottom: var(--hairline) solid var(--rule);
 }
 .shell-name {
-  width: var(--name-width);
-  color: var(--on-spine);
   font-weight: var(--weight-strong);
 }
 .shell-link {
@@ -71,38 +73,6 @@ a {
   min-height: 0;
   overflow-y: auto;
 }
-.shell-main:has(> .page) {
-  background: linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat;
-}
-/* Whatever is in a page's first column is on the spine, if the theme has one. */
-.section > :first-child,
-.page > .facts > .facts-label,
-.page > article > .facts > .facts-label,
-.page > .stack .day-date,
-.page > .entity-head > :first-child,
-.page > .stack .action-time {
-  --rule: var(--spine-rule);
-  --ink: var(--on-spine);
-  --ink-soft: var(--on-spine-soft);
-
-  color: var(--ink);
-}
-.page > .facts,
-.page > article > .facts {
-  --label: var(--page-label);
-}
-.page > .stack {
-  --clock: var(--page-clock);
-}
-.page > .entity-head > :first-child {
-  margin-right: var(--page-icon);
-}
-.page > .stack .day-date {
-  max-width: var(--page-date);
-}
-.page > article > .action-head {
-  padding-left: calc(var(--page-start) - var(--space-m));
-}
 .page {
   display: flex;
   flex-direction: column;
@@ -110,7 +80,9 @@ a {
   max-width: var(--reading);
   padding: var(--space-l) var(--space-m) var(--space-xl);
   margin: var(--page-margin);
-  counter-reset: section;
+}
+.page[data-wide] {
+  max-width: var(--wide);
 }
 .stack {
   display: flex;
@@ -355,6 +327,275 @@ a.action:hover,
   align-items: center;
 }
 
+/* ---- Bigger cards ---- */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--board), 100%), 1fr));
+  grid-auto-flow: dense;
+  gap: var(--space-m);
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--hairline) solid var(--tile-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tile[data-wide] {
+  grid-column: span 2;
+}
+.tile-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-m);
+}
+.photo + .tile-words,
+.map + .tile-words {
+  flex: none;
+}
+.tile-label {
+  font-size: var(--text-s);
+  font-weight: var(--weight-strong);
+  color: var(--ink-soft);
+}
+.tile-title {
+  font-weight: var(--weight-strong);
+}
+.photo {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  height: var(--photo);
+  min-height: var(--photo);
+  object-fit: cover;
+  background: var(--surface-lit);
+}
+.stat {
+  font-family: var(--font-title);
+  font-size: var(--text-stat);
+  font-weight: var(--weight-title);
+  line-height: 1;
+  letter-spacing: var(--track-title);
+}
+.quote {
+  flex: 1;
+  font-family: var(--font-title);
+  font-size: var(--text-l);
+  line-height: var(--line);
+}
+.person {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+}
+a.person:hover .card-title,
+a.tile:hover .tile-title {
+  color: var(--accent-text);
+}
+.initials,
+.cover {
+  flex: none;
+  width: var(--face);
+  height: var(--face);
+}
+.initials {
+  display: grid;
+  place-items: center;
+  font-size: var(--text-s);
+  font-weight: var(--weight-strong);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: var(--radius-chip);
+}
+.cover {
+  border-radius: min(var(--radius), var(--space-xs));
+}
+.cover-back {
+  fill: var(--accent);
+}
+.cover-one {
+  fill: var(--ink);
+}
+.cover-two {
+  fill: var(--accent-soft);
+}
+.cover-three {
+  fill: var(--bar);
+}
+.cover[data-tone='1'] .cover-back {
+  fill: var(--ink);
+}
+.cover[data-tone='1'] .cover-one {
+  fill: var(--accent);
+}
+.cover[data-tone='2'] .cover-back {
+  fill: var(--bar);
+}
+
+/* ---- Charts ---- */
+
+.bars {
+  flex: 1;
+  width: 100%;
+  height: var(--space-xl);
+  min-height: var(--space-xl);
+  fill: var(--accent);
+}
+.ranks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.rank {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.rank-count {
+  font-size: var(--text-s);
+  color: var(--ink-soft);
+}
+.rank-bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--space-xs);
+  fill: var(--accent);
+  background: var(--surface-lit);
+}
+.calendar {
+  width: 100%;
+}
+.calendar-day {
+  fill: var(--surface-lit);
+}
+.calendar-day[data-level='1'] {
+  fill: color-mix(in oklab, var(--accent) 25%, var(--surface));
+}
+.calendar-day[data-level='2'] {
+  fill: color-mix(in oklab, var(--accent) 50%, var(--surface));
+}
+.calendar-day[data-level='3'] {
+  fill: color-mix(in oklab, var(--accent) 75%, var(--surface));
+}
+.calendar-day[data-level='4'] {
+  fill: var(--accent);
+}
+
+/* ---- Maps ---- */
+
+.map {
+  position: relative;
+  height: var(--map);
+  overflow: hidden;
+  background: var(--map-land);
+  border: var(--hairline) solid var(--tile-edge);
+  border-radius: var(--radius);
+}
+.map[data-still] {
+  flex: none;
+  height: var(--map-small);
+  border-width: 0;
+  border-radius: 0;
+}
+.map-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.map:not([data-still]) .map-drawing {
+  touch-action: none;
+  cursor: grab;
+}
+.map-layer {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A road is as wide on the screen however close you are. */
+.map-layer[data-layer='minor'],
+.map-layer[data-layer='major'],
+.map-layer[data-layer='rail'] {
+  stroke: var(--map-road);
+  stroke-width: var(--road);
+  vector-effect: non-scaling-stroke;
+}
+.map-layer[data-layer='major'] {
+  stroke: var(--map-road-major);
+  stroke-width: var(--road-major);
+}
+.map-layer[data-layer='rail'] {
+  stroke: var(--map-rail);
+}
+.map-layer[data-layer='green'] {
+  fill: var(--map-green);
+}
+.map-layer[data-layer='water'] {
+  fill: var(--map-water);
+  fill-rule: evenodd;
+}
+.map-spot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: var(--road-major);
+}
+.map-route {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: var(--road-major);
+  stroke-linejoin: round;
+}
+.map-name {
+  font-size: var(--text-m);
+  font-weight: var(--weight-strong);
+  fill: var(--ink);
+  stroke: var(--map-land);
+  stroke-width: var(--space-xs);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.map-zoom {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--hairline) solid var(--rule);
+  border-radius: min(var(--radius), var(--space-s));
+}
+.map-zoom button {
+  width: var(--space-l);
+  height: var(--space-l);
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.map-zoom button:hover {
+  background: var(--surface-lit);
+}
+.map-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--space-xs);
+  font-size: var(--text-s);
+  color: var(--ink-soft);
+  background: var(--map-land);
+}
+
 /* ---- The kitchen sink ---- */
 
 .section {
@@ -363,14 +604,7 @@ a.action:hover,
   gap: var(--space-m);
   padding-top: var(--space-m);
   padding-bottom: var(--section-space);
-  counter-increment: section;
   border-top: var(--rule-section) solid var(--rule-section-colour);
-}
-.section > :first-child > .heading::before {
-  display: block;
-  font-size: var(--section-number-size);
-  line-height: 1;
-  content: var(--section-number);
 }
 .swatch {
   height: var(--space-xl);
@@ -422,11 +656,8 @@ a.action:hover,
   flex-wrap: wrap;
   gap: var(--space-s);
   align-items: center;
-  padding: var(--space-s) var(--space-m) var(--space-s) var(--page-start);
-  margin: 0 calc(var(--space-m) * -1);
-  background:
-    linear-gradient(var(--spine), var(--spine)) 0 0 / var(--spine-width) 100% no-repeat,
-    var(--ground);
+  padding: var(--space-s) 0;
+  background: var(--ground);
   border-bottom: var(--hairline) solid var(--rule);
 }
 .switcher > :first-child {
@@ -451,6 +682,9 @@ a.action:hover,
 }
 
 @media (max-width: 800px) {
+  .tile[data-wide] {
+    grid-column: auto;
+  }
   .shell-bar {
     gap: var(--space-m);
   }

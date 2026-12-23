@@ -47,6 +47,14 @@ It only ever reads the archive, and only answers this machine.
 **Icons** are in `src/schema/icons.ts`, by class. A class without one takes its parent's.
 The page and the canvas draw from the same paths.
 
+**Cards and maps** are in `src/ui` too, and `src/app/Board.tsx` fills them from the
+archive. A map draws its own streets and asks no map service, so nobody learns where
+you've been. For now it has the streets of one town, Bern, where the made-up life is;
+places in another archive show without streets. The photos are stand-ins, since the server
+doesn't serve pictures yet: four public domain (CC0) ones by histogram_man and Image
+Catalog on Flickr, and from rawpixel. The streets are © OpenStreetMap contributors, under
+the ODbL. `node scripts/streets.mjs` fetches them again.
+
 **Styles** are in one folder. `tokens.css` has every value, on top of the themes in
 `core/design`. `theme.ts` hands them to Mantine and the canvas. `styles.css` has a class
 for each component. A `style` attribute, one of Mantine's style props, or a colour or

@@ -36,7 +36,9 @@ const closest = (types: unknown): string =>
     .filter(t => typeof t === 'string')
     .sort((a, b) => depth(b) - depth(a))[0] ?? 'Entity';
 const isRef = (value: unknown) =>
-  [value].flat().some(v => typeof v === 'object' && v !== null && '@type' in v);
+  [value]
+    .flat()
+    .some(v => typeof v === 'object' && v !== null && '@type' in v && v['@type'] !== 'Location');
 const inList = (ids: number[]) => ids.map(Number).join(',') || 'NULL';
 
 /**

@@ -11,6 +11,8 @@ const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
 };
 
 const server = createServer(await findStore());

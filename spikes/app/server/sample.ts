@@ -24,12 +24,12 @@ const chance = (of: number) => random() < of;
 
 const PEOPLE = ['Maya Chen', 'Tom Okafor', 'Priya Nair', 'Jonas Weber', 'Ana Souza', 'Mum'];
 const PLACES = [
-  ['Harbour Coffee', 'cafe'],
-  ['The Lighthouse', 'restaurant'],
-  ['Riverside Park', 'park'],
-  ['Tide Studio', 'office'],
-  ['Central Library', 'library'],
-  ['Northside Climbing', 'gym'],
+  ['Harbour Coffee', 'cafe', 46.9462, 7.4551],
+  ['The Lighthouse', 'restaurant', 46.9424, 7.4489],
+  ['Riverside Park', 'park', 46.9522, 7.4602],
+  ['Tide Studio', 'office', 46.9524, 7.4336],
+  ['Central Library', 'library', 46.9478, 7.4492],
+  ['Northside Climbing', 'gym', 46.9583, 7.4508],
 ] as const;
 const SONGS = [
   ['Slow Tide', 'The Lanterns', 'Night Ferry'],
@@ -118,8 +118,12 @@ const song = ([name, artist, album]: (typeof SONGS)[number]) =>
       artist: [named('MusicGroup', 'spotify', artist)],
     }),
   });
-const venue = ([name, category]: (typeof PLACES)[number]) =>
-  thing('Venue', 'arc', name, { name, category: [category] });
+const venue = ([name, category, latitude, longitude]: (typeof PLACES)[number]) =>
+  thing('Venue', 'arc', name, {
+    name,
+    category: [category],
+    location: { '@type': 'Location', latitude, longitude },
+  });
 const book = ([name, author]: (typeof BOOKS)[number]) =>
   thing('Book', 'goodreads', name, { name, author: [named('Person', 'goodreads', author)] });
 

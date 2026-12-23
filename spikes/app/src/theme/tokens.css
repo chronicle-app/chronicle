@@ -70,62 +70,6 @@
   inherits: true;
   initial-value: red;
 }
-@property --spine {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --on-spine {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --on-spine-soft {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --spine-rule {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --chosen {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --on-chosen {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --on-chosen-soft {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --chosen-marker {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --on-chosen-marker {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-/* Registered as lengths, so a sum can be read too. */
-@property --timeline-title {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-@property --timeline-major {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
 @property --accent-soft {
   syntax: '<color>';
   inherits: true;
@@ -169,22 +113,18 @@
   --track-title: 0em;
   --leading-title: 1.2;
 
-  /* The band down the left that dates and labels are on. Clear, but for a theme with one. */
-  --spine: transparent;
-  --spine-width: 0px;
-  --on-spine: var(--ink);
-  --on-spine-soft: var(--ink-soft);
-  --spine-rule: var(--rule);
-  /* The one you're on, in the timeline */
-  --chosen: var(--accent-soft);
-  --on-chosen: var(--ink);
-  --on-chosen-soft: var(--ink-soft);
-  --chosen-marker: var(--accent);
-  --on-chosen-marker: var(--on-accent);
   /* What a thing's icon sits on, in the timeline */
   --marker: var(--ground);
   --marker-edge: var(--bar);
   --on-marker: var(--ink);
+
+  /* Maps: the ground under a place, kept quieter than what's on it */
+  --map-land: var(--surface-lit);
+  --map-green: color-mix(in oklab, #6f9a6a 26%, var(--map-land));
+  --map-water: color-mix(in oklab, #5b8fb0 32%, var(--map-land));
+  --map-road: var(--surface);
+  --map-road-major: var(--surface);
+  --map-rail: var(--rule);
 
   /* Space */
   --space-xs: 4px;
@@ -207,6 +147,7 @@
   --card-tile: var(--tile);
   --card-gap: var(--space-m);
   --shadow: none;
+  --tile-edge: var(--rule);
   /* Rules between the rows of a table: facts, and actions */
   --rule-row: 0px;
   --row-gap: var(--space-s);
@@ -224,19 +165,22 @@
 
   /* Layout */
   --bar-height: 52px;
+  --bar-ground: var(--ground);
+  --bar-ink: var(--ink);
+  --bar-ink-soft: var(--ink-soft);
   --panel: 380px;
   --reading: 760px;
+  --wide: 1080px;
+  --board: 250px;
+  --photo: 170px;
+  --map: 400px;
+  --map-small: 150px;
+  --face: 36px;
+  --text-stat: 40px;
+  --road: 1.5px;
+  --road-major: 3.5px;
   --page-margin: 0 auto;
   --section-columns: minmax(0, 1fr);
-  --section-number: none;
-  --section-number-size: var(--text-l);
-  /* The first column of a page: labels, times and dates, and the room after its icon */
-  --page-label: var(--label);
-  --page-clock: var(--clock);
-  --page-icon: 0px;
-  --page-date: none;
-  --page-start: var(--space-m);
-  --name-width: auto;
   --section-space: 0px;
   --label: 120px;
   --clock: 52px;
@@ -250,11 +194,6 @@
   --timeline-bars: 420px;
   --timeline-marker-radius: 999px;
   --timeline-line: 2px;
-  --timeline-title: calc(var(--text-m) * 1.15);
-  --timeline-major: var(--text-m);
-  --timeline-labels: right;
-  /* 1 to say how many there were beside each date, far out */
-  --timeline-figures: 0;
   --timeline-bar-radius: 0px;
   --timeline-bar-gap: 1px;
 }
@@ -265,6 +204,9 @@
   --accent-text: color-mix(in oklab, var(--ch-accent-on-ground) 72%, white);
   --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--ground));
   --surface: var(--ch-ground-raised);
+  --map-land: color-mix(in oklab, var(--ink) 5%, var(--ground));
+  --map-road: color-mix(in oklab, var(--ink) 17%, var(--ground));
+  --map-road-major: color-mix(in oklab, var(--ink) 26%, var(--ground));
 }
 
 @media (max-width: 800px) {
