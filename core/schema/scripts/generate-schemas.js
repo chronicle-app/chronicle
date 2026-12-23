@@ -185,11 +185,12 @@ const sortClassesTopologically = classes => {
 
 const shortNames = ids => JSON.stringify(ids.map(id => id.split('/').pop()).sort());
 
+const rows = terms =>
+  terms.map(t => `  ${JSON.stringify(t.shortName)}: ${shortNames(t.parents)},\n`).join('');
+
 // Each class's and property's parents, so a reader can widen a type or a
 // property to every term below it (hierarchy.ts).
 const parentsSource = (classes, properties) => {
-  const rows = terms =>
-    terms.map(t => `  ${JSON.stringify(t.shortName)}: ${shortNames(t.parents)},\n`).join('');
   const byName = [...classes].sort((a, b) => a.shortName.localeCompare(b.shortName));
   return (
     '// Generated from chronicle.ttl. Do not edit; run npm run schema:generate.\n\n' +
