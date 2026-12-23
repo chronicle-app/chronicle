@@ -40,6 +40,10 @@ Chronicle extracts personal history into a shared vocabulary.
   parsing edge cases or retry loops. Don't test what a nearby integration test
   already covers, or what Node or a library already guarantees.
 - When changing behavior, extend an existing test before adding a new one.
+- The web app is `apps/web`, over `core/client`, `core/server`, `core/ui` and
+  `core/timeline`. `core/ui` picks every icon and word for a class, and holds every
+  style in `src/theme`: no inline styles, style props, or raw colours and sizes
+  elsewhere. Components never fetch.
 - Style terminal output with `apps/cli/src/output/`, and follow its
   [style guide](apps/cli/src/output/README.md). Don't import `chalk` elsewhere.
 - Test errors by behavior, not wording: the exit code, the error's `code`, and

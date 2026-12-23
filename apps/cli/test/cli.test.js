@@ -2012,7 +2012,45 @@ test('import puts records in the store, from a file, a pipe or a source, and que
   assert.match(run('q', 'type:(').stderr, /Couldn't parse the query/);
   assert.match(run('q', 'type:Book', '--db', join(dir, 'none.db')).stderr, /No store at/);
 
-  // Neither command is listed yet.
-  assert.doesNotMatch(success(run('--help')), /import|query/);
-  assert.doesNotMatch(success(run('commands')), /import|query/);
+  // None of the store's commands is listed yet.
+  assert.doesNotMatch(success(run('--help')), /import|query|serve/);
+  assert.doesNotMatch(success(run('commands')), /import|query|serve/);
+});
+
+test('serve answers from the store while more is imported, until it is stopped', async t => {
+  const { dir, env, input, run } = fixture(t);
+  assert.match(run('serve').stderr, /No store at/);
+  success(run('import', 'shell', '--input', input));
+
+  // The pages come with the package; in the workspace they may not be built.
+  const pages = Boolean(process.env.CHRONICLE_TEST_BIN);
+  const args = ['serve', '--port', '0', '--log-format', 'json', ...(pages ? [] : ['--no-web'])];
+  const child = spawn(process.execPath, [bin, ...args], { cwd: dir, env });
+  t.after(() => child.kill('SIGKILL'));
+  const url = await new Promise((resolve, reject) => {
+    let said = '';
+    child.stderr.on('data', chunk => {
+      said += chunk;
+      const found = /http:\/\/localhost:\d+/.exec(said);
+      if (found) resolve(found[0]);
+    });
+    child.once('exit', () => reject(new Error(said)));
+  });
+  const count = async () => (await (await fetch(`${url}/api/status`)).json()).actions;
+  assert.equal(await count(), 2);
+  writeFileSync(input, ': 1700000002:0;echo later\n');
+  success(run('import', 'shell', '--input', input));
+  assert.equal(await count(), 3);
+  assert.equal(success(run('query', 'type:Action', '--count')).trim(), '3');
+
+  const page = await fetch(url);
+  assert.equal(page.status, pages ? 200 : 404);
+  if (pages) assert.match(await page.text(), /<div id="root">/);
+  assert.match(run('serve', '--no-web', '--port', new URL(url).port).stderr, /is in use/);
+
+  const exited = new Promise(resolve => {
+    child.once('exit', resolve);
+  });
+  child.kill('SIGINT');
+  assert.equal(await exited, 0);
 });

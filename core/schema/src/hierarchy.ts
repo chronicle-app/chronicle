@@ -1,4 +1,6 @@
-import { CLASS_PARENTS, PROPERTY_PARENTS } from './schema.js';
+import { CLASS_PARENTS, PROPERTY_PARENTS } from './parents.js';
+
+export { CLASS_PARENTS, PROPERTY_PARENTS } from './parents.js';
 
 // A term can have two parents, so the walk up tracks what it has seen.
 const descendsFrom = (

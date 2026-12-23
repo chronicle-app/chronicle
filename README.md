@@ -150,13 +150,13 @@ npm ci
 npm run quality
 ```
 
-| Directory   | Contents                                  |
-| ----------- | ----------------------------------------- |
-| `core/`     | Schema, ETL framework, and shared tooling |
-| `packages/` | Reusable libraries                        |
-| `apps/`     | Applications, including the CLI           |
-| `plugins/`  | Source plugins                            |
-| `tools/`    | Development tools                         |
+| Directory   | Contents                                             |
+| ----------- | ---------------------------------------------------- |
+| `core/`     | Schema, ETL framework, server, UI and shared tooling |
+| `packages/` | Reusable libraries                                   |
+| `apps/`     | The CLI, the web app and the schema site             |
+| `plugins/`  | Source plugins                                       |
+| `tools/`    | Development tools                                    |
 
 Tests use synthetic fixtures, not personal data. After changing packages or
 dependencies, run `npm run packages:check` to test the packed packages in an isolated

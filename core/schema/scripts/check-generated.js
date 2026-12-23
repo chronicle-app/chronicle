@@ -13,11 +13,13 @@ try {
     fileURLToPath(new URL('../chronicle.ttl', import.meta.url)),
     output,
   ]);
-  assert.equal(
-    readFileSync(output, 'utf8'),
-    readFileSync(new URL('../src/schema.ts', import.meta.url), 'utf8'),
-    'Generated schema is stale; run npm run schema:generate and commit the output.'
-  );
+  for (const file of ['schema.ts', 'parents.ts']) {
+    assert.equal(
+      readFileSync(join(directory, file), 'utf8'),
+      readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'),
+      'Generated schema is stale; run npm run schema:generate and commit the output.'
+    );
+  }
   console.log('Generated schema matches chronicle.ttl.');
 } finally {
   rmSync(directory, { recursive: true, force: true });

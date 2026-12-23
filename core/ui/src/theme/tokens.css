@@ -1,0 +1,209 @@
+@import '@chronicle.app/design/themes.css';
+
+/*
+ * Every colour, size and length in the app. Nothing else may name one: styles.css
+ * and theme.ts use these, the timeline's canvas reads them, and components have
+ * only class names. `npm run lint` holds to that.
+ *
+ * These are the Paper theme, whose colours come from Chronicle's shared ones in
+ * core/design. The others, in looks.css, change what they need to.
+ */
+
+/* Registered as colours, so a canvas can read what they come to. */
+@property --ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --ink-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --ink-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --surface-lit {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --on-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --accent-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: red;
+}
+@property --bar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+
+@property --timeline-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  /* Colour: what each is for, not what it looks like. */
+  --ground: var(--ch-paper);
+  --ink: var(--ch-ink);
+  /* Chronicle's red, for fills and marks. As text it's too light to read on paper. */
+  --accent: var(--ch-accent);
+  --accent-text: var(--ch-accent-text);
+  --on-accent: #1b0708;
+  --surface: color-mix(in oklab, var(--ch-paper) 35%, white);
+  --ink-soft: color-mix(in oklab, var(--ink) 68%, var(--ground));
+  --ink-faint: color-mix(in oklab, var(--ink) 63%, var(--ground));
+  --rule: color-mix(in oklab, var(--ink) 14%, var(--ground));
+  --surface-lit: color-mix(in oklab, var(--ink) 7%, var(--ground));
+  --accent-soft: color-mix(in oklab, var(--accent) 9%, var(--ground));
+  --bar: color-mix(in oklab, var(--ink) 34%, var(--ground));
+
+  /* Type */
+  --font: -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-s: 12px;
+  --text-m: 14px;
+  --text-l: 18px;
+  --text-xl: 26px;
+  --line: 1.45;
+  --weight: 400;
+  --weight-strong: 600;
+  --font-title: var(--font);
+  --weight-title: var(--weight-strong);
+  --case-title: none;
+  --track-title: 0em;
+  --leading-title: 1.2;
+
+  /* The four lanes of the timeline: where you were, what you did, who with, and the rest */
+  --lane-where: #5c7b6e;
+  --lane-doing: #64809c;
+  --lane-with: #a56b77;
+  --lane-also: #9b8152;
+  --on-lane: #ffffff;
+
+  /* Maps: the ground under a place, kept quieter than what's on it */
+  --map-land: var(--surface-lit);
+  --map-green: color-mix(in oklab, #6f9a6a 26%, var(--map-land));
+  --map-water: color-mix(in oklab, #5b8fb0 32%, var(--map-land));
+  --map-road: var(--surface);
+  --map-road-major: var(--surface);
+  --map-rail: var(--rule);
+
+  /* Space */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 14px;
+  --space-l: 24px;
+  --space-xl: 44px;
+
+  /* Shape */
+  --hairline: 1px;
+  --radius: 8px;
+  --radius-chip: 999px;
+  --chip-ground: var(--surface);
+  --chip-edge: var(--rule);
+  --chip-pad: var(--space-s);
+  --shadow: none;
+  --tile-edge: var(--rule);
+  /* Rules between the rows of a table: facts, and actions */
+  --rule-row: 0px;
+  --row-gap: var(--space-s);
+  --row-pad: 0px;
+  --action-pad: var(--space-s);
+  --rule-section: var(--hairline);
+  --rule-section-colour: var(--rule);
+  --focus: 2px;
+
+  /* Icons */
+  --icon-s: 14px;
+  --icon-m: 18px;
+  --icon-l: 26px;
+  --icon-stroke: 1.75;
+
+  /* Layout */
+  --bar-height: 52px;
+  --bar-ground: var(--ground);
+  --bar-ink: var(--ink);
+  --bar-ink-soft: var(--ink-soft);
+  --panel: 380px;
+  --reading: 760px;
+  --wide: 1080px;
+  --board: 250px;
+  --photo: 170px;
+  --map: 400px;
+  --map-small: 150px;
+  --map-medium: 230px;
+  --face: 36px;
+  /* Pictures on cards, and the three sizes side by side */
+  --figure-m: 150px;
+  --figure-l: 190px;
+  --sizes: 240px 210px minmax(0, 1fr);
+  --details: 320px;
+  --text-stat: 40px;
+  --road: 1.5px;
+  --road-major: 3.5px;
+  --page-margin: 0 auto;
+  --section-columns: minmax(0, 1fr);
+  --section-space: 0px;
+  --label: 120px;
+  --clock: 52px;
+  --tile: 230px;
+  --preview: 420px;
+
+  /* The timeline: the canvas reads these. */
+  --timeline-line: 8px;
+  --timeline-radius: min(var(--radius), 10px);
+  --timeline-shadow: rgb(0 0 0 / 24%);
+  --timeline-head: 58px;
+  --timeline-date: 17.5px;
+}
+
+[data-mantine-color-scheme='dark'] {
+  --ground: var(--ch-ground);
+  --ink: var(--ch-ground-text);
+  --accent-text: color-mix(in oklab, var(--ch-accent-on-ground) 72%, white);
+  --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--ground));
+  --surface: var(--ch-ground-raised);
+  --map-land: color-mix(in oklab, var(--ink) 5%, var(--ground));
+  --map-road: color-mix(in oklab, var(--ink) 17%, var(--ground));
+  --map-road-major: color-mix(in oklab, var(--ink) 26%, var(--ground));
+}
+
+@media (max-width: 800px) {
+  :root {
+    --panel: 100%;
+    --label: 88px;
+    --timeline-head: 86px;
+    --timeline-date: 15px;
+  }
+}

@@ -1,0 +1,197 @@
+/*
+ * The themes. Each is a set of values for the tokens in tokens.css and nothing more:
+ * no component is named here, so a theme can't miss one. All of them are built round
+ * #E35051, Chronicle's red, and each has a light and a dark side.
+ *
+ * Paper is tokens.css as it stands. To add one: a block here, and its name in looks.ts.
+ */
+
+/* ---- Almanac: a well set book. Serif, near white, fine rules and little else. ---- */
+
+[data-look='almanac'] {
+  --ground: #fdfcf8;
+  --ink: #1f1b16;
+  --surface: #ffffff;
+  --accent-text: #b8383a;
+
+  --font: 'Iowan Old Style', Charter, 'Palatino Linotype', Georgia, serif;
+  --weight-title: 400;
+  --track-title: -0.01em;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 21px;
+  --text-xl: 34px;
+  --text-stat: 44px;
+  --line: 1.5;
+
+  --space-m: 16px;
+  --space-l: 28px;
+  --radius: 2px;
+  --radius-chip: 2px;
+  --timeline-line: 4px;
+}
+[data-look='almanac'][data-mantine-color-scheme='dark'] {
+  --ground: #191714;
+  --ink: #efe9dd;
+  --surface: #22201c;
+  --accent-text: #f0807a;
+}
+
+/* ---- Console: a tool. Small, close together, cool greys, slightly square. ---- */
+
+[data-look='console'] {
+  --ground: #f1f3f5;
+  --ink: #1a2126;
+  --surface: #ffffff;
+  --accent-text: #b13034;
+
+  --text-s: 11px;
+  --text-m: 13px;
+  --text-l: 15px;
+  --text-xl: 21px;
+  --text-stat: 30px;
+  --line: 1.35;
+
+  --space-xs: 3px;
+  --space-s: 6px;
+  --space-m: 10px;
+  --space-l: 18px;
+  --space-xl: 34px;
+  --radius: 4px;
+  --radius-chip: 4px;
+  --bar-height: 42px;
+  --icon-m: 16px;
+  --icon-l: 20px;
+  --board: 220px;
+  --photo: 130px;
+  --face: 28px;
+  --timeline-line: 6px;
+}
+[data-look='console'][data-mantine-color-scheme='dark'] {
+  --ground: #12171a;
+  --ink: #d9e1e5;
+  --surface: #1a2125;
+  --accent-text: #ff8583;
+}
+
+/* ---- Poster: the confident one. A red bar on top, heavy titles, the rest plain. ---- */
+
+[data-look='poster'] {
+  --ground: #fffaf7;
+  --ink: #221213;
+  --surface: #ffffff;
+  --accent-text: #b8323a;
+  --bar: #e35051;
+  --bar-ground: #e35051;
+  --bar-ink: #1b0708;
+  --bar-ink-soft: #1b0708;
+
+  --font: 'Avenir Next', Avenir, 'Helvetica Neue', Arial, sans-serif;
+  --weight: 500;
+  --weight-strong: 700;
+  --weight-title: 800;
+  --track-title: -0.02em;
+  --leading-title: 1.1;
+  --text-l: 22px;
+  --text-xl: 42px;
+  --text-stat: 48px;
+
+  --space-l: 28px;
+  --radius: 6px;
+  --rule-section: 2px;
+  --rule-section-colour: var(--ink);
+  --icon-stroke: 2;
+}
+[data-look='poster'][data-mantine-color-scheme='dark'] {
+  --ground: #1c1213;
+  --ink: #f8ebe7;
+  --surface: #281a1b;
+  --accent-text: #ff8a85;
+  --bar-ground: #1c1213;
+  --bar-ink: var(--ink);
+  --bar-ink-soft: var(--ink-soft);
+}
+
+/* ---- Bloom: soft. A little pink, round corners, light shadows in place of lines. ---- */
+
+[data-look='bloom'] {
+  --ground: #fcf3f1;
+  --ink: #3d2129;
+  --surface: #ffffff;
+  --accent-text: #ad3038;
+  --bar: #eda6a0;
+  --rule: #f0dcd8;
+
+  --font: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --text-l: 19px;
+  --text-xl: 30px;
+  --line: 1.5;
+
+  --space-m: 16px;
+  --space-l: 28px;
+  --radius: 16px;
+  --tile-edge: transparent;
+  --shadow: 0 2px 12px rgb(130 50 55 / 9%);
+  --rule-section: 0px;
+}
+[data-look='bloom'][data-mantine-color-scheme='dark'] {
+  --ground: #231a1e;
+  --ink: #f7e6e4;
+  --surface: #30242a;
+  --accent-text: #ff958e;
+  --bar: #a05a60;
+  --rule: #43333a;
+  --shadow: 0 2px 12px rgb(0 0 0 / 22%);
+}
+
+/* ---- Modernist: Avenir on white, everything on one left edge, names in a column of
+   their own, and fine grey rules. Red only for what's measured or chosen. ---- */
+
+[data-look='modernist'] {
+  --ground: #ffffff;
+  --ink: #161616;
+  --surface: #ffffff;
+  --surface-lit: #f3f3f2;
+  --rule: #dcdcda;
+  --accent-soft: #f7efee;
+  --accent-text: #b93437;
+  --bar: var(--accent);
+
+  --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --track-title: -0.012em;
+  --leading-title: 1.2;
+  --text-l: 18px;
+  --text-xl: 34px;
+
+  --space-m: 16px;
+  --space-l: 32px;
+  --space-xl: 52px;
+  --radius: 2px;
+  --radius-chip: 2px;
+  --row-gap: 0px;
+  --row-pad: 6px;
+  --rule-row: 1px;
+  --icon-stroke: 1.5;
+
+  --reading: 960px;
+  --wide: 1240px;
+  --section-columns: 170px minmax(0, 1fr);
+  --section-space: 28px;
+  --timeline-line: 3px;
+}
+[data-look='modernist'][data-mantine-color-scheme='dark'] {
+  --ground: #141414;
+  --ink: #f0f0ee;
+  --surface: #1b1b1b;
+  --surface-lit: #282827;
+  --rule: #373736;
+  --accent-soft: #33211f;
+  --accent-text: #f5807b;
+}
+
+/* A phone has no room for a column of names. */
+@media (max-width: 800px) {
+  [data-look='modernist'] {
+    --section-columns: minmax(0, 1fr);
+  }
+}
